@@ -143,6 +143,21 @@ a { color: var(--md-sys-color-primary); }
 .icon-btn .material-symbols-rounded { font-size: 24px; }
 .header-actions { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
 .header-actions .icon-btn { width: 40px; }
+/* Text size (A-/A+) for the content tabs. Scales each tab's page body with CSS zoom
+   (--tz, stored as acts-text-zoom); the week chips, header and nav stay put. Hidden on Home. */
+.tz-ctl { display: flex; align-items: center; gap: 4px; margin-right: 2px; }
+body:has(#section-home.active) .tz-ctl { display: none; }
+.tz-btn {
+  background: var(--md-sys-color-surface-variant); border: none;
+  border-radius: 16px; min-width: 36px; height: 30px; padding: 0 8px; cursor: pointer;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.tz-btn:disabled { opacity: 0.38; cursor: default; }
+#dayDetail, #abideCards, #biblicalCards, #podcastCards { zoom: var(--tz, 1); }
+/* Below 1x a 16px field would render under 16px and trigger iOS focus-zoom */
+html[data-tz-small] :is(#dayDetail, #abideCards, #biblicalCards, #podcastCards) :is(input, textarea, [contenteditable="true"]) { font-size: calc(16px / var(--tz, 1)) !important; }
 
 /* ── Bottom Navigation ── */
 .bottom-nav {
@@ -3790,6 +3805,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   <span class="header-actions"><button class="series-return-btn" id="seriesReturnBtn" onclick="switchSeries(currentSeriesId())" title="Back to the current study" aria-label="Back to the current series" hidden><span class="material-symbols-rounded">arrow_back</span><span class="series-return-label">Acts</span></button><button class="icon-btn now-playing-btn" id="nowPlayingBtn" onclick="toggleNowPlayingPanel()" title="Now playing" aria-label="Now playing controls">
     <span class="material-symbols-rounded">headphones</span>
   </button>
+  <span class="tz-ctl" role="group" aria-label="Text size"><button class="tz-btn" id="tzDown" onclick="adjustTextZoom(-1)" title="Smaller text" aria-label="Smaller text">A&minus;</button><button class="tz-btn" id="tzUp" onclick="adjustTextZoom(1)" title="Larger text" aria-label="Larger text">A+</button></span>
   <button class="icon-btn" id="header-menu-btn" onclick="toggleHeaderMenu(event)" title="Menu" aria-label="Menu">
     <span class="material-symbols-rounded">menu</span>
   </button>
@@ -10984,6 +11000,25 @@ let SCRIPT_CONTENT = {
 /* ═══════════════════════════════════════════════════
    SCRIPT MODAL
    ═══════════════════════════════════════════════════ */
+// Page text size for the content tabs (see .tz-ctl). A device pref, so not series-namespaced.
+const TZ_STEPS = [0.9, 1, 1.1, 1.2, 1.35, 1.5];
+let textZoom = (function () { const v = parseFloat(localStorage.getItem('acts-text-zoom')); return TZ_STEPS.includes(v) ? v : 1; })();
+function applyTextZoom() {
+  const r = document.documentElement;
+  r.style.setProperty('--tz', String(textZoom));
+  if (textZoom < 1) r.setAttribute('data-tz-small', ''); else r.removeAttribute('data-tz-small');
+  const d = document.getElementById('tzDown'), u = document.getElementById('tzUp');
+  if (d) d.disabled = textZoom <= TZ_STEPS[0];
+  if (u) u.disabled = textZoom >= TZ_STEPS[TZ_STEPS.length - 1];
+}
+function adjustTextZoom(dir) {
+  const i = TZ_STEPS.indexOf(textZoom);
+  textZoom = TZ_STEPS[Math.min(TZ_STEPS.length - 1, Math.max(0, i + dir))];
+  try { localStorage.setItem('acts-text-zoom', String(textZoom)); } catch (e) {}
+  applyTextZoom();
+  if (typeof fitCardTitles === 'function') requestAnimationFrame(fitCardTitles);
+}
+applyTextZoom();
 let scriptFontScale = parseFloat(localStorage.getItem('acts_scriptFontScale_v2') || '2');
 function applyScriptFontScale() {
   const b = document.getElementById('script-modal-body');
