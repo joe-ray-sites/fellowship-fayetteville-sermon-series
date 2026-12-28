@@ -683,6 +683,16 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .home-walk { max-width: 640px; margin: 0 auto; padding-top: 6px; }
 .home-walk--next { padding-top: 10px; }
 body:not([data-series="moses"]) #upNext { display: none; }
+/* Disclaimer at the foot of Home. 2026 is the Moses guide's year only. */
+.home-legal {
+  max-width: 640px; margin: 0 auto; padding: 18px 24px 44px; text-align: center;
+  font-family: var(--ff-sans); font-size: 12px; line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.home-legal p { margin: 0 0 10px; }
+.home-legal p:first-child { font-size: 13px; }
+.home-legal strong { font-weight: 600; color: var(--md-sys-color-on-surface); }
+body:not([data-series="moses"]) .home-legal-year { display: none; }
 .walk-label {
   display: flex; align-items: center; gap: 10px;
   font-family: var(--ff-mono); font-stretch: var(--fx-mono);
@@ -3554,7 +3564,7 @@ body[data-series="moses"] .hero-logo-float { color: #FFFFFF; filter: drop-shadow
   font-size: 13.5px; line-height: 1.55;
 }
 .inst-install-btn { margin: 4px 0 8px; }
-.home-install { display: flex; justify-content: center; padding: 26px 20px 40px; }
+.home-install { display: flex; justify-content: center; padding: 26px 20px 14px; }
 
 /* ── UP NEXT: COLOSSIANS — the background page behind the last Home band.
    The accent is "colossinus", the cyclamen purple ancient writers name after
@@ -3707,7 +3717,7 @@ html[data-mono="1"] body[data-series="moses"] .hero-eyebrow::before { background
 
 html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 </style>
-<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#07101F">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3985,6 +3995,13 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
         <span class="material-symbols-rounded">install_mobile</span>&nbsp;Download the App
       </button>
     </div>
+
+    <!-- Disclaimer. The rights lines follow page 2 of the printed Moses guide. -->
+    <footer class="home-legal">
+      <p><strong>This app is not affiliated with Fellowship NWA.</strong> The church&rsquo;s study curriculum is shared here for personal use, and its content remains unchanged.</p>
+      <p>Curriculum &copy; <span class="home-legal-year">2026 </span>Fellowship Bible Church of Northwest Arkansas.</p>
+      <p>Scripture taken from the Holy Bible, New International Version&reg;, NIV&reg;. Copyright &copy; 1973, 1978, 1984, 2011 by Biblica, Inc.&trade; Used by permission of Zondervan. All rights reserved worldwide. www.zondervan.com. The &ldquo;NIV&rdquo; and &ldquo;New International Version&rdquo; are trademarks registered in the United States Patent and Trademark Offices by Biblica, Inc.&trade;</p>
+    </footer>
 
   </section>
 
