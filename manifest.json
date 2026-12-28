@@ -1,11 +1,11 @@
 {
-  "name": "Fellowship Fayetteville",
+  "name": "Fellowship Sermon Series",
   "short_name": "Fellowship",
-  "description": "Fellowship Fayetteville — In the Upper Room with Jesus.",
+  "description": "Weekly scripture, daily readings, questions and sermon audio for the current sermon series.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0E0C0A",
-  "theme_color": "#0E0C0A",
+  "background_color": "#07101F",
+  "theme_color": "#07101F",
   "icons": [
     {
       "src": "assets/icon-192.png",

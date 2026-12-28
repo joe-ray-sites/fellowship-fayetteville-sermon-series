@@ -4,7 +4,7 @@
 <script>(function(){try{var t=localStorage.getItem('acts-theme')||'light';document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('acts-mono')==='1'){document.documentElement.setAttribute('data-mono','1');}}catch(e){}/* Hold the Home entrance on EVERY load. It is released by startHomeIntro(), which runs after init() has bound the series — so the hero never animates over content that is about to be swapped. */document.documentElement.classList.add('pre-splash');})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Fellowship Fayetteville</title>
+<title>Fellowship Sermon Series</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Serif:wght@400;600&family=IM+Fell+English:ital@0;1&family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
@@ -236,7 +236,7 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 /* ── HOME HERO ── */
 .home-hero {
   position: relative;
-  min-height: 82dvh;
+  min-height: 64dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -325,7 +325,7 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: #FFFFFF;
-  margin-bottom: 38px;
+  margin-bottom: 4px;
 }
 .hero-tagline {
   font-size: 12px;
@@ -352,17 +352,6 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   background: rgba(255,255,255,0.07);
 }
 .hero-pill.accent { border-color: #D9BE78; color: #D9BE78; }
-.hero-scroll-caret {
-  display: flex;
-  justify-content: center;
-  color: rgba(255,255,255,0.45);
-  font-size: 20px;
-  animation: caretBounce 1.9s ease-in-out infinite;
-}
-@keyframes caretBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(7px); }
-}
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(22px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -378,11 +367,11 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .delay-5 { animation-delay: 2.25s; }
 /* Hold the hero entrance until the series is bound (released by startHomeIntro) */
 .pre-splash .home-hero .fade-up { animation-play-state: paused; }
-/* The hero and CTA artwork is series-dependent and only bound in init(), so an
+/* The hero artwork is series-dependent and only bound in init(), so an
    unheld load would paint the previous study's photograph and then swap it.
    Hold it with the entrance and fade it in over the already-correct ground. */
-.home-hero-bg, .cta-bg { transition: opacity 0.55s ease; }
-.pre-splash .home-hero-bg, .pre-splash .cta-bg { opacity: 0; }
+.home-hero-bg { transition: opacity 0.55s ease; }
+.pre-splash .home-hero-bg { opacity: 0; }
 
 /* ── COUNTDOWN (below hero) ── */
 .countdown-card {
@@ -478,14 +467,16 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .splash {
   position: fixed; inset: 0; z-index: 5000;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
-  background: radial-gradient(120% 90% at 50% 38%, #241611 0%, #0B0908 62%);
+  background: radial-gradient(120% 90% at 50% 38%, #0B2A5C 0%, #07101F 62%);
+  overflow: hidden;
   transition: opacity 0.85s ease;
 }
 .splash.hide { opacity: 0; pointer-events: none; }
-.splash-logo-wrap { position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; }
+/* No z-index here: the streaks (0) must pass behind the letters, the burst (1) in front. */
+.splash-logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
 .splash-glow {
   position: absolute; width: 220px; height: 220px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(249,241,225,0.30) 0%, rgba(249,241,225,0) 68%);
+  background: radial-gradient(circle, rgba(120,180,255,0.42) 0%, rgba(120,180,255,0) 68%);
   animation: splashGlow 2.4s ease-in-out infinite;
 }
 @keyframes splashGlow { 0%,100% { transform: scale(0.85); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
@@ -493,7 +484,7 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   position: absolute; left: 50%; top: 50%;
   width: 40vmax; height: 40vmax; margin-left: -20vmax; margin-top: -20vmax;
   border-radius: 50%;
-  background: radial-gradient(circle, #FDF8EC 0%, #F3E3C6 20%, #C9522F 46%, #960000 72%, #4A0000 100%);
+  background: radial-gradient(circle, #F4F9FF 0%, #BFDDFF 20%, #3F8CFF 46%, #024DA2 72%, #06224D 100%);
   transform: scale(0); opacity: 0; pointer-events: none; z-index: 1; filter: blur(3px);
 }
 .splash.burst .splash-burst { animation: splashBurst 0.5s cubic-bezier(0.42, 0, 1, 1) forwards; }
@@ -503,15 +494,35 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   60%  { opacity: 0.82; }
   100% { transform: scale(4.2);  opacity: 1; }
 }
+/* Streaks of blue light, shooting outward from behind the mark for the whole load */
+.splash-streaks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 0; pointer-events: none; }
+.splash-streaks i {
+  position: absolute; left: 0; top: 0; width: 70vmax; height: var(--h);
+  margin-top: calc(var(--h) / -2);
+  transform-origin: 0 50%; transform: rotate(var(--a));
+}
+.splash-streaks i::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 60%; height: 100%;
+  border-radius: 50%; opacity: 0;   /* an ellipse this thin tapers at both ends */ transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(2,77,162,0) 0%, rgba(47,123,255,0.85) 40%, #DCEBFF 82%, rgba(220,235,255,0) 100%);
+  box-shadow: 0 0 10px rgba(63,140,255,0.45);
+  animation: splashStreak var(--t) cubic-bezier(0.45, 0, 0.75, 0.6) var(--d) infinite;
+}
+@keyframes splashStreak {
+  0%   { transform: translateX(9%) scaleX(0.1); opacity: 0; }
+  18%  { opacity: 0.9; }
+  65%  { opacity: 0.85; }
+  100% { transform: translateX(120%) scaleX(1.25); opacity: 0; }
+}
 /* Sunburst rays — streaks of light of varying widths breaking out from behind the logo */
 .splash-rays {
   position: absolute; left: 50%; top: 50%;
   width: 72vmax; height: 72vmax; margin-left: -36vmax; margin-top: -36vmax;
   border-radius: 50%;
   background:
-    repeating-conic-gradient(from 0deg,   rgba(253,248,236,0.95) 0deg 1.3deg, rgba(253,248,236,0) 1.3deg 9deg),
-    repeating-conic-gradient(from 5deg,   rgba(201,82,47,0.90)    0deg 3deg,   rgba(201,82,47,0) 3deg 18deg),
-    repeating-conic-gradient(from 11deg,  rgba(249,241,225,0.80)  0deg 0.7deg, rgba(249,241,225,0) 0.7deg 6deg);
+    repeating-conic-gradient(from 0deg,   rgba(244,249,255,0.95) 0deg 1.3deg, rgba(244,249,255,0) 1.3deg 9deg),
+    repeating-conic-gradient(from 5deg,   rgba(63,140,255,0.90)   0deg 3deg,   rgba(63,140,255,0) 3deg 18deg),
+    repeating-conic-gradient(from 11deg,  rgba(168,208,255,0.80)  0deg 0.7deg, rgba(168,208,255,0) 0.7deg 6deg);
   -webkit-mask: radial-gradient(circle, transparent 6%, #000 22%, #000 40%, transparent 70%);
           mask: radial-gradient(circle, transparent 6%, #000 22%, #000 40%, transparent 70%);
   transform: scale(0); opacity: 0; pointer-events: none; z-index: 1;
@@ -534,20 +545,23 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   85%  { transform: rotate(690deg) scale(1.05); }
   100% { transform: rotate(720deg) scale(1); opacity: 1; }
 }
+.splash-symbols, .splash-title { position: relative; z-index: 0; }
 .splash-symbols { display: flex; gap: 10px; }
 .splash-sym {
   font-family: var(--ff-mono); font-stretch: var(--fx-mono);
-  font-size: 30px; font-weight: 600; color: #F9F1E1; width: 30px; text-align: center;
+  font-size: 30px; font-weight: 600; color: #EAF3FF; width: 30px; text-align: center;
   text-shadow: 0 2px 12px rgba(0,0,0,0.5);
 }
+.splash-title span { display: block; margin-top: 7px; font-size: 12px; letter-spacing: 0.24em; color: #A9CCFF; }
 .splash-title {
   font-family: var(--ff-mono); font-stretch: var(--fx-mono);
-  font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(249,241,225,0.92);
+  font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; color: #EAF3FF;
   opacity: 0; animation: splashFadeUp 1s ease 0.5s both;
 }
 @keyframes splashFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .splash-logo, .splash-glow, .splash-title { animation: none; opacity: 1; }
+  .splash-streaks i::before { animation: none; opacity: 0.55; transform: translateX(60%) scaleX(0.8); }
 }
 .destinations-scroll::-webkit-scrollbar { display: none; }
 .dest-chip {
@@ -653,83 +667,52 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .home-immersive .section-label::before { background: rgba(226,236,255,0.6); }
 .home-immersive .section-label::after { background: rgba(255,255,255,0.18); }
 
-/* ── HOME CTA BANDS (parallax sections) ── */
-.cta-section-intro {
+/* ── HOME CARDS — one compact card per tab, the pattern shared with the Honey
+   and WorkCrew 2027 apps: a ruled label, then icon / number / title / one line
+   / button. They sit on the app's own page colours, in every series. ── */
+.home-walk { max-width: 640px; margin: 0 auto; padding-top: 6px; }
+.home-walk--next { padding-top: 10px; }
+body:not([data-series="moses"]) #upNext { display: none; }
+.walk-label {
   display: flex; align-items: center; gap: 10px;
-  font-size: 10px; font-weight: 600; letter-spacing: 0.22em;
-  text-transform: uppercase; color: var(--md-sys-color-on-surface-variant);
-  padding: 28px 16px 4px;
-}
-.cta-section-intro::before { content:""; width:22px; height:1px; background:var(--md-sys-color-on-surface-variant); flex-shrink:0; }
-.cta-section-intro::after { content:""; flex:1; height:1px; background:var(--md-sys-color-outline); }
-
-.cta-band {
-  position: relative;
-  display: block;
-  min-height: 78dvh;
-  overflow: hidden;
-  color: inherit;
-}
-.cta-bg {
-  position: absolute;
-  left: 0; right: 0;
-  top: -12%;
-  height: 124%;
-  z-index: 0;
-  will-change: transform;
-}
-.cta-bg img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  filter: contrast(1.05) brightness(0.6) saturate(0.82);
-  display: block;
-}
-.cta-band::after {
-  content: "";
-  position: absolute; inset: 0; z-index: 1;
-  background:
-    linear-gradient(180deg, rgba(10,22,40,0.8) 0%, rgba(10,22,40,0.4) 42%, rgba(10,22,40,0.86) 100%),
-    linear-gradient(90deg, rgba(10,22,40,0.55) 0%, transparent 72%);
-}
-.cta-band::before {
-  content: "";
-  position: absolute; inset: 0; z-index: 2;
-  pointer-events: none;
-  opacity: 0.26;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.5 0'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.6'/></svg>");
-}
-.cta-content {
-  position: relative;
-  z-index: 3;
-  min-height: 78dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 28px;
-}
-.cta-eyebrow {
-  font-size: 11px; font-weight: 600;
-  letter-spacing: 0.28em; text-transform: uppercase;
-  color: #D9BE78;
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 16px;
-}
-.cta-eyebrow::before { content:""; width:36px; height:1px; background:#D9BE78; flex-shrink:0; }
-.cta-title {
   font-family: var(--ff-mono); font-stretch: var(--fx-mono);
-  font-weight: 300;
-  font-size: clamp(2.6rem, 12vw, 4.4rem);
-  line-height: 1.0;
-  letter-spacing: -0.02em;
-  color: #FFFFFF;
-  margin: 0 0 16px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--md-sys-color-primary);
+  padding: 20px 16px 10px;
 }
-.cta-text {
-  font-size: 15px; line-height: 1.6;
-  color: rgba(255,255,255,0.82);
-  max-width: 32ch;
-  margin: 0 0 26px;
+.walk-label::before { content: ""; width: 22px; height: 1px; background: currentColor; flex-shrink: 0; }
+.walk-label::after { content: ""; flex: 1; height: 1px; background: var(--md-sys-color-outline-variant); }
+.walk-list { display: grid; gap: 12px; padding: 0 16px; }
+.walk-card {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 14px; padding: 18px 16px 16px;
+}
+.walk-icon { grid-column: 1; grid-row: 1 / span 2; font-size: 24px; line-height: 1; color: var(--md-sys-color-primary); margin-top: 1px; }
+.walk-step {
+  grid-column: 2; margin: 0 0 6px;
+  font-family: var(--ff-mono); font-stretch: var(--fx-mono);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.2em; line-height: 1.2; text-transform: uppercase;
+  color: var(--md-sys-color-secondary);
+}
+.walk-title {
+  grid-column: 2; margin: 0 0 6px;
+  font-family: var(--ff-mono); font-stretch: var(--fx-mono);
+  font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.005em;
+  color: var(--md-sys-color-on-surface);
+}
+.walk-desc {
+  grid-column: 2; margin: 0 0 14px;
+  font-family: var(--ff-sans); font-size: 15px; line-height: 1.5;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.walk-card .cta-btn { grid-column: 2; justify-self: start; min-height: 44px; padding: 10px 20px; box-shadow: var(--md-sys-elevation-1); }
+@media (min-width: 744px) {
+  .home-walk { max-width: 1000px; padding-top: 16px; }
+  .home-walk--next { padding-top: 12px; }
+  .walk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .home-walk--next .walk-list { grid-template-columns: minmax(0, 1fr); }
+  .walk-card { grid-template-rows: auto auto 1fr auto; }
+  .walk-card .cta-btn { align-self: end; }
 }
 .cta-btn {
   display: inline-flex; align-items: center; gap: 8px;
@@ -748,23 +731,6 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .cta-btn .material-symbols-rounded { font-size: 18px; transition: transform 0.2s; }
 .cta-btn:active { transform: scale(0.97); }
 .cta-btn:hover .material-symbols-rounded { transform: translateX(4px); }
-
-/* Scroll reveal */
-.reveal-item {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 1s cubic-bezier(0.22,1,0.36,1), transform 1s cubic-bezier(0.22,1,0.36,1);
-}
-.cta-band.in-view .reveal-item { opacity: 1; transform: none; }
-.cta-band.in-view .reveal-item:nth-child(1) { transition-delay: 0.05s; }
-.cta-band.in-view .reveal-item:nth-child(2) { transition-delay: 0.25s; }
-.cta-band.in-view .reveal-item:nth-child(3) { transition-delay: 0.45s; }
-.cta-band.in-view .reveal-item:nth-child(4) { transition-delay: 0.65s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-item { transition: none; opacity: 1; transform: none; }
-  .cta-bg { transform: none !important; }
-}
 
 /* ── ACTS STUDY — weekly cards ── */
 .day-chip--wk { padding: 0 16px; font-size: 15px; height: 40px; }
@@ -1708,7 +1674,7 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 }
 
 
-/* ── FELLOWSHIP FAYETTEVILLE BRANDING ─────────────────────────────────────
+/* ── FELLOWSHIP · SERMON SERIES BRANDING ─────────────────────────────────────
    One <symbol> drives the mark everywhere; each site sets its own size and
    `color`, which the petals pick up through fill="currentColor".
    ───────────────────────────────────────────────────────────────────────── */
@@ -1732,11 +1698,11 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .app-title-a { font-weight: 700; color: var(--md-sys-color-on-surface); }
 .app-title-b { font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
 
-/* Splash: the journal's cream on its black ground, and it keeps the original spin.
+/* Splash: ice white on navy, and it keeps the original spin.
    This rule is the authoritative one — it sits after the .splash-logo block up in
    the splash section and wins by source order. */
 .splash-logo {
-  width: 132px; height: 132px; color: #F9F1E1;
+  width: 132px; height: 132px; color: #F4F9FF;
 }
 
 /* Home hero: sits over photography, so it stays white with a shadow.
@@ -3117,7 +3083,7 @@ a.header-menu-item { text-decoration: none; box-sizing: border-box; }
 /* ── IN THE UPPER ROOM WITH JESUS — home theme (page 10 visual language:
    black + cream + red, letterpress display, lamplit stillness). Scoped to the
    active series so other studies keep their own look. ── */
-body[data-series="upperroom"] #section-home { background: #0e0c0b; }
+
 body[data-series="upperroom"] .home-hero-bg {
   background: radial-gradient(ellipse 90% 70% at 50% 34%, #2a1c12 0%, #150f0b 46%, #0b0908 100%);
 }
@@ -3145,28 +3111,18 @@ body[data-series="upperroom"] .hero-h1 {
   font-size: clamp(2.15rem, 10.5vw, 3.9rem);
   text-shadow: 0 1px 26px rgba(0,0,0,0.55);
 }
-body[data-series="upperroom"] .hero-scroll-caret { color: #d8c39a; }
+
 body[data-series="upperroom"] .hero-logo-float { color: #efe2c6; opacity: 0.92; }
 
-/* CTA bands: dark cards, cream text, a single red accent (no imagery yet). */
-body[data-series="upperroom"] .cta-band { background: #100c0a; }
-body[data-series="upperroom"] .cta-bg img {
-  filter: contrast(1.02) brightness(0.62) saturate(0.92);
-}
+
+
 /* The inherited scrim is navy — warm it to the journal's black so the prints
    sit in the same light as the rest of this home. */
-body[data-series="upperroom"] .cta-band::after {
-  background:
-    linear-gradient(180deg, rgba(8,7,6,0.84) 0%, rgba(8,7,6,0.40) 44%, rgba(8,7,6,0.92) 100%),
-    linear-gradient(90deg, rgba(8,7,6,0.58) 0%, transparent 74%);
-}
-body[data-series="upperroom"] .cta-band + .cta-band { border-top: 1px solid rgba(201,82,47,0.22); }
-body[data-series="upperroom"] .cta-eyebrow { color: #c9522f; }
-body[data-series="upperroom"] .cta-title {
-  font-family: 'IM Fell English', 'Roboto Serif', Georgia, serif;
-  font-weight: 400; text-transform: none; color: #f3e8d0;
-}
-body[data-series="upperroom"] .cta-text { color: #cdbfa6; }
+
+
+
+
+
 body[data-series="upperroom"] .cta-btn:hover { background: var(--journal-red-hover); }
 
 /* ── MOSES: LESSONS FROM A LIFE OF FAITH — the study guide's own design
@@ -3246,7 +3202,7 @@ html:not([data-theme="light"]):not([data-mono="1"]) body[data-series="moses"] {
 /* Home: the week-opener gradients, full strength (they ARE the art — the
    inherited dimming was tuned for photography), under a navy scrim that only
    deepens toward the headline. */
-body[data-series="moses"] #section-home { background: #07101F; }
+
 /* White under the slides: the art is printed on white, so a crossfade between
    two prints passes through white rather than going grey over navy. */
 body[data-series="moses"] .home-hero-bg { background: #FFFFFF; }
@@ -3272,28 +3228,28 @@ body[data-series="moses"] .hero-h1::after {
   font-size: 11px; font-weight: 500; letter-spacing: 0.3em;
   color: rgba(255,255,255,0.88); text-shadow: none;
 }
-body[data-series="moses"] .hero-scroll-caret { color: rgba(255,255,255,0.82); }
+
 body[data-series="moses"] .hero-logo-float { color: #FFFFFF; filter: drop-shadow(0 0 12px rgba(7,16,31,0.55)); }
-body[data-series="moses"] .cta-band { background: #07101F; }
-body[data-series="moses"] .cta-bg img { filter: saturate(1.06); }
+
+
 /* A side scrim only: the copy sits on the left, so the gradient keeps its
    colour everywhere else instead of going muddy under a full-band wash. */
-body[data-series="moses"] .cta-band::after {
-  background:
-    linear-gradient(90deg, rgba(7,16,31,0.80) 0%, rgba(7,16,31,0.58) 46%, rgba(7,16,31,0.12) 100%),
-    linear-gradient(180deg, rgba(7,16,31,0.18) 0%, transparent 30%, transparent 70%, rgba(7,16,31,0.22) 100%);
-}
-body[data-series="moses"] .cta-band::before { opacity: 0.14; }
-body[data-series="moses"] .cta-band + .cta-band { border-top: 1px solid rgba(214,80,43,0.32); }
-body[data-series="moses"] .cta-eyebrow { color: #F29072; }
-body[data-series="moses"] .cta-eyebrow::before { background: #F29072; }
-body[data-series="moses"] .cta-title {
-  font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
-  font-size: clamp(2rem, 9.6vw, 3.5rem);
-}
-body[data-series="moses"] .cta-text { color: rgba(255,255,255,0.88); }
+
+
+
+
+
+
+
 /* The blue button needs a drawn edge on the navy home in either theme. */
-body[data-series="moses"] #section-home .cta-btn { border-color: rgba(255,255,255,0.42); }
+
+
+/* Narrowest phones: the tracked-out hero lines must stay on one row and on screen. */
+@media (max-width: 374px) {
+  .home-hero .hero-eyebrow, body[data-series] .home-hero .hero-eyebrow { letter-spacing: 0.12em; gap: 8px; white-space: nowrap; }
+  .hero-eyebrow::before { width: 20px; }
+  body[data-series="moses"] .hero-h1::after { letter-spacing: 0.12em; }
+}
 
 /* Moses reader + Study pieces */
 #script-modal-body .mx-li { padding-left: 1.2em; text-indent: -1.2em; }
@@ -3588,12 +3544,12 @@ body[data-series="moses"] #section-home .cta-btn { border-color: rgba(255,255,25
   font-size: 13.5px; line-height: 1.55;
 }
 .inst-install-btn { margin: 4px 0 8px; }
-.home-install { display: flex; justify-content: center; padding: 10px 20px 36px; }
+.home-install { display: flex; justify-content: center; padding: 26px 20px 40px; }
 
 /* ── UP NEXT: COLOSSIANS — the background page behind the last Home band.
    The accent is "colossinus", the cyclamen purple ancient writers name after
    Colossae's wool. Scoped to the overlay, and off in Colorblind Mode. ── */
-body:not([data-series="moses"]) #upNextBand { display: none; }
+
 html[data-theme="light"]:not([data-mono="1"]) #colossians-overlay {
   --md-sys-color-primary: #7B1E5A; --devotion-gold: #7B1E5A;
   --devotion-gold-bg: rgba(123,30,90,0.08); --cx-dye: #9B2C74; --cx-river: #4C86C6;
@@ -3697,7 +3653,7 @@ html[data-mono="1"] .header-menu { border: 1px solid #000000; }
 /* Photography and artwork go black & white. */
 html[data-mono="1"] img { filter: grayscale(1); }
 html[data-mono="1"] .home-hero-bg { filter: grayscale(1) brightness(0.65); }
-html[data-mono="1"] .cta-bg { filter: grayscale(1) brightness(0.6); }
+
 html[data-mono="1"] #splash { filter: grayscale(1); }
 /* User-picked note colours and highlights render monochrome while the mode
    is on (the stored notes keep their colours). */
@@ -3710,55 +3666,42 @@ html[data-mono="1"] .ins-card { background: var(--md-sys-color-surface); }
 html[data-mono="1"] .sp-plate { background: #FFFFFF; }
 /* The eyebrow rules + dashes are gold literals on every home's hero/CTA
    bands (photo or black ground) — white reads on both. */
-html[data-mono="1"] .hero-eyebrow, html[data-mono="1"] .cta-eyebrow { color: #FFFFFF; }
-html[data-mono="1"] .hero-eyebrow::before, html[data-mono="1"] .cta-eyebrow::before { background: #FFFFFF; }
+html[data-mono="1"] .hero-eyebrow { color: #FFFFFF; }
+html[data-mono="1"] .hero-eyebrow::before { background: #FFFFFF; }
 /* The Upper Room home keeps its black ground; only the colour leaves it. */
-html[data-mono="1"] body[data-series="upperroom"] #section-home,
-html[data-mono="1"] body[data-series="upperroom"] .cta-band { background: #000000; }
+
 html[data-mono="1"] body[data-series="upperroom"] .home-hero-bg { background: #000000; }
 html[data-mono="1"] body[data-series="upperroom"] .home-hero-bg img { filter: grayscale(1) contrast(1.04) brightness(0.92); }
-html[data-mono="1"] body[data-series="upperroom"] .cta-bg { filter: none; }
-html[data-mono="1"] body[data-series="upperroom"] .cta-bg img { filter: grayscale(1) contrast(1.02) brightness(0.62); }
+
+
 html[data-mono="1"] body[data-series="upperroom"] .hero-eyebrow,
-html[data-mono="1"] body[data-series="upperroom"] .cta-eyebrow,
 html[data-mono="1"] body[data-series="upperroom"] .hero-h1,
-html[data-mono="1"] body[data-series="upperroom"] .cta-title,
-html[data-mono="1"] body[data-series="upperroom"] .hero-scroll-caret,
-html[data-mono="1"] body[data-series="upperroom"] .hero-logo-float,
-html[data-mono="1"] body[data-series="upperroom"] .cta-text { color: #FFFFFF; }
-html[data-mono="1"] body[data-series="upperroom"] .cta-band + .cta-band { border-top-color: #FFFFFF; }
+html[data-mono="1"] body[data-series="upperroom"] .hero-logo-float { color: #FFFFFF; }
+
 /* Buttons on the black home invert, or a black button disappears into it. */
-html[data-mono="1"] body[data-series="upperroom"] .cta-btn { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+
 /* Moses in Colorblind Mode: same treatment as the Upper Room home — black
    ground, white type, the artwork in greyscale, buttons inverted. */
-html[data-mono="1"] body[data-series="moses"] #section-home,
-html[data-mono="1"] body[data-series="moses"] .cta-band,
 html[data-mono="1"] body[data-series="moses"] .home-hero-bg { background: #000000; }
 html[data-mono="1"] body[data-series="moses"] .home-hero-bg { filter: grayscale(1); }
-html[data-mono="1"] body[data-series="moses"] .cta-bg { filter: none; }
+
 html[data-mono="1"] body[data-series="moses"] .home-hero-bg img { filter: grayscale(1) brightness(0.86); }
-html[data-mono="1"] body[data-series="moses"] .cta-bg img { filter: grayscale(1) brightness(0.8); }
-html[data-mono="1"] body[data-series="moses"] .cta-band::after {
-  background: linear-gradient(180deg, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.64) 48%, rgba(0,0,0,0.88) 100%);
-}
+
+
 html[data-mono="1"] body[data-series="moses"] .hero-eyebrow,
-html[data-mono="1"] body[data-series="moses"] .cta-eyebrow,
 html[data-mono="1"] body[data-series="moses"] .hero-h1,
 html[data-mono="1"] body[data-series="moses"] .hero-h1::after,
-html[data-mono="1"] body[data-series="moses"] .cta-title,
-html[data-mono="1"] body[data-series="moses"] .hero-scroll-caret,
-html[data-mono="1"] body[data-series="moses"] .hero-logo-float,
-html[data-mono="1"] body[data-series="moses"] .cta-text { color: #FFFFFF; }
-html[data-mono="1"] body[data-series="moses"] .hero-eyebrow::before,
-html[data-mono="1"] body[data-series="moses"] .cta-eyebrow::before { background: #FFFFFF; }
-html[data-mono="1"] body[data-series="moses"] .cta-band + .cta-band { border-top-color: #FFFFFF; }
-html[data-mono="1"] body[data-series="moses"] .cta-btn { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+html[data-mono="1"] body[data-series="moses"] .hero-logo-float { color: #FFFFFF; }
+html[data-mono="1"] body[data-series="moses"] .hero-eyebrow::before { background: #FFFFFF; }
+
+
 html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#14180F">
+<meta name="theme-color" content="#07101F">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fellowship">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
@@ -3773,6 +3716,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 <!-- Cinematic entry splash -->
 <div id="splash" class="splash" role="presentation" aria-hidden="true">
   <div class="splash-logo-wrap">
+    <div class="splash-streaks"><i style="--a:-5.2deg;--h:2px;--t:1.50s;--d:0.00s"></i><i style="--a:10.6deg;--h:4px;--t:2.35s;--d:0.71s"></i><i style="--a:26.4deg;--h:1.5px;--t:2.01s;--d:1.43s"></i><i style="--a:29.2deg;--h:6px;--t:1.67s;--d:0.28s"></i><i style="--a:45.0deg;--h:3px;--t:2.52s;--d:0.99s"></i><i style="--a:47.7deg;--h:2px;--t:2.18s;--d:1.71s"></i><i style="--a:63.5deg;--h:8px;--t:1.84s;--d:0.55s"></i><i style="--a:79.3deg;--h:2px;--t:1.50s;--d:1.26s"></i><i style="--a:82.1deg;--h:4px;--t:2.35s;--d:0.11s"></i><i style="--a:97.9deg;--h:1.5px;--t:2.01s;--d:0.82s"></i><i style="--a:100.7deg;--h:6px;--t:1.67s;--d:1.54s"></i><i style="--a:116.5deg;--h:3px;--t:2.52s;--d:0.39s"></i><i style="--a:132.3deg;--h:2px;--t:2.18s;--d:1.10s"></i><i style="--a:135.0deg;--h:8px;--t:1.84s;--d:1.81s"></i><i style="--a:150.8deg;--h:2px;--t:1.50s;--d:0.66s"></i><i style="--a:153.6deg;--h:4px;--t:2.35s;--d:1.38s"></i><i style="--a:169.4deg;--h:1.5px;--t:2.01s;--d:0.22s"></i><i style="--a:185.2deg;--h:6px;--t:1.67s;--d:0.94s"></i><i style="--a:188.0deg;--h:3px;--t:2.52s;--d:1.65s"></i><i style="--a:203.8deg;--h:2px;--t:2.18s;--d:0.49s"></i><i style="--a:206.6deg;--h:8px;--t:1.84s;--d:1.21s"></i><i style="--a:222.4deg;--h:2px;--t:1.50s;--d:0.06s"></i><i style="--a:238.1deg;--h:4px;--t:2.35s;--d:0.77s"></i><i style="--a:240.9deg;--h:1.5px;--t:2.01s;--d:1.49s"></i><i style="--a:256.7deg;--h:6px;--t:1.67s;--d:0.33s"></i><i style="--a:259.5deg;--h:3px;--t:2.52s;--d:1.04s"></i><i style="--a:275.3deg;--h:2px;--t:2.18s;--d:1.76s"></i><i style="--a:291.1deg;--h:8px;--t:1.84s;--d:0.60s"></i><i style="--a:293.9deg;--h:2px;--t:1.50s;--d:1.32s"></i><i style="--a:309.7deg;--h:4px;--t:2.35s;--d:0.17s"></i><i style="--a:312.4deg;--h:1.5px;--t:2.01s;--d:0.88s"></i><i style="--a:328.2deg;--h:6px;--t:1.67s;--d:1.59s"></i><i style="--a:344.0deg;--h:3px;--t:2.52s;--d:0.44s"></i><i style="--a:346.8deg;--h:2px;--t:2.18s;--d:1.16s"></i></div>
     <div class="splash-burst"></div>
     <div class="splash-rays"></div>
     <div class="splash-glow"></div>
@@ -3785,7 +3729,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
     <span class="splash-sym">&#920;</span>
     <span class="splash-sym">&#931;</span>
   </div>
-  <div class="splash-title">Fellowship Fayetteville</div>
+  <div class="splash-title">Fellowship<span>Sermon Series</span></div>
 </div>
 <script>
 (function(){
@@ -3845,7 +3789,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   }
   setTimeout(function(){
     running = false;
-    splash.classList.add('burst');                                   // gold explodes from behind the logo
+    splash.classList.add('burst');                                   // blue light breaks out from behind the logo
     setTimeout(function(){ splash.classList.add('hide'); document.body.style.overflow = ''; if (window.startHomeIntro) window.startHomeIntro(); }, 500);  // reveal + play the hero in sync with the fade
     setTimeout(function(){ if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 1400);
   }, DURATION);
@@ -3855,9 +3799,9 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 <!-- Top App Bar -->
 <header class="top-app-bar">
   <button onclick="switchToHome()" style="background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center;" title="Home">
-  <svg class="app-mark" role="img" aria-label="Fellowship Fayetteville" focusable="false"><use href="#fmark"/></svg>
+  <svg class="app-mark" role="img" aria-label="Fellowship Sermon Series" focusable="false"><use href="#fmark"/></svg>
   </button>
-  <span class="app-title"><span class="app-title-a">Fellowship</span><span class="app-title-b">Fayetteville</span></span>
+  <span class="app-title"><span class="app-title-a">Fellowship</span><span class="app-title-b">Sermon Series</span></span>
   <span class="header-actions"><button class="series-return-btn" id="seriesReturnBtn" onclick="switchSeries(currentSeriesId())" title="Back to the current study" aria-label="Back to the current series" hidden><span class="material-symbols-rounded">arrow_back</span><span class="series-return-label">Acts</span></button><button class="icon-btn now-playing-btn" id="nowPlayingBtn" onclick="toggleNowPlayingPanel()" title="Now playing" aria-label="Now playing controls">
     <span class="material-symbols-rounded">headphones</span>
   </button>
@@ -3971,63 +3915,58 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
         <img class="hero-slide" src="assets/far-mountain.jpg" alt="A distant mountain across an open plain" loading="lazy">
       </div>
       <div class="home-hero-content">
-        <div class="hero-eyebrow fade-up">Fellowship &nbsp;&middot;&nbsp; Fayetteville</div>
+        <div class="hero-eyebrow fade-up">Fellowship &nbsp;&middot;&nbsp; Sermon Series</div>
         <div class="hero-h1 fade-up delay-1">Moses</div>
-        <div class="hero-scroll-caret fade-up delay-2">
-          <span class="material-symbols-rounded">expand_more</span>
+      </div>
+      <svg class="hero-logo-float fade-up delay-2" role="img" aria-label="Fellowship Sermon Series" focusable="false"><use href="#fmark"/></svg>
+    </div>
+
+    <!-- One card per tab. The second card is Abide or Community, set by updateSeriesChrome(). -->
+    <div class="home-walk">
+      <div class="walk-label">How to use this app</div>
+      <div class="walk-list">
+        <div class="card walk-card">
+          <span class="material-symbols-rounded walk-icon" aria-hidden="true">menu_book</span>
+          <div class="walk-step">01</div>
+          <h2 class="walk-title">The Study</h2>
+          <p class="walk-desc">A passage each week, with questions to sit with and room for your notes.</p>
+          <button class="cta-btn" type="button" aria-label="Open The Study" onclick="goToTab('itinerary')">Open <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
         </div>
-      </div>
-      <svg class="hero-logo-float fade-up delay-2" role="img" aria-label="Fellowship Fayetteville" focusable="false"><use href="#fmark"/></svg>
-    </div>
-
-    <div class="cta-band">
-      <div class="cta-bg"><img loading="lazy" src="assets/olive-grove.jpg" alt="Wind moving through an olive grove"></div>
-      <div class="cta-content">
-        <div class="cta-eyebrow reveal-item">Week by Week</div>
-        <h2 class="cta-title reveal-item">The Study</h2>
-        <p class="cta-text reveal-item">The whole book, a passage at a time &mdash; Scripture to read, questions worth sitting with, and a blank page for whatever Sunday stirs up.</p>
-        <button class="cta-btn reveal-item" type="button" onclick="goToTab('itinerary')">Open the Study <span class="material-symbols-rounded">arrow_forward</span></button>
-      </div>
-    </div>
-
-    <div class="cta-band">
-      <div class="cta-bg"><img loading="lazy" src="assets/far-mountain.jpg" alt="A distant mountain across an open plain"></div>
-      <div class="cta-content">
-        <div class="cta-eyebrow reveal-item" id="ctaAbEyebrow">Together</div>
-        <h2 class="cta-title reveal-item" id="ctaAbTitle">Community</h2>
-        <p class="cta-text reveal-item" id="ctaAbText">More community materials coming soon.</p>
-        <button class="cta-btn reveal-item" type="button" id="ctaAbBtn" onclick="goToTab('explore')">Take a Look <span class="material-symbols-rounded">arrow_forward</span></button>
-      </div>
-    </div>
-
-    <div class="cta-band">
-      <div class="cta-bg"><img loading="lazy" src="assets/pale-hills.jpg" alt="Wide pale hills under a streaked sky"></div>
-      <div class="cta-content">
-        <div class="cta-eyebrow reveal-item">Quiet Time</div>
-        <h2 class="cta-title reveal-item">Devotion</h2>
-        <p class="cta-text reveal-item">Seven readings for the week, with room to answer &mdash; unhurried time to let the passage do its work on you.</p>
-        <button class="cta-btn reveal-item" type="button" onclick="goToTab('biblical')">Begin Quiet Time <span class="material-symbols-rounded">arrow_forward</span></button>
-      </div>
-    </div>
-
-    <div class="cta-band">
-      <div class="cta-bg"><img loading="lazy" src="assets/golden-scrub.jpg" alt="Golden scrub and dunes blurred by motion"></div>
-      <div class="cta-content">
-        <div class="cta-eyebrow reveal-item">The Story Out Loud</div>
-        <h2 class="cta-title reveal-item">Listen</h2>
-        <p class="cta-text reveal-item">Teaching and conversation for the drive, the walk, or the quiet part of the morning &mdash; the message brought close enough to hear.</p>
-        <button class="cta-btn reveal-item" type="button" onclick="goToTab('podcasts')">Start Listening <span class="material-symbols-rounded">arrow_forward</span></button>
+        <div class="card walk-card">
+          <span class="material-symbols-rounded walk-icon" id="ctaAbIcon" aria-hidden="true">groups</span>
+          <div class="walk-step">02</div>
+          <h2 class="walk-title" id="ctaAbTitle">Community</h2>
+          <p class="walk-desc" id="ctaAbText">More community materials coming soon.</p>
+          <button class="cta-btn" type="button" id="ctaAbBtn" aria-label="Open Community" onclick="goToTab('explore')">Open <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
+        </div>
+        <div class="card walk-card">
+          <span class="material-symbols-rounded walk-icon" aria-hidden="true">auto_stories</span>
+          <div class="walk-step">03</div>
+          <h2 class="walk-title">Devotion</h2>
+          <p class="walk-desc">Seven readings for the week, with room to answer.</p>
+          <button class="cta-btn" type="button" aria-label="Open Devotion" onclick="goToTab('biblical')">Open <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
+        </div>
+        <div class="card walk-card">
+          <span class="material-symbols-rounded walk-icon" aria-hidden="true">headphones</span>
+          <div class="walk-step">04</div>
+          <h2 class="walk-title">Listen</h2>
+          <p class="walk-desc">The Sermon Notes podcast, matched to each week of the study.</p>
+          <button class="cta-btn" type="button" aria-label="Open Listen" onclick="goToTab('podcasts')">Open <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
+        </div>
       </div>
     </div>
 
     <!-- Up Next — the study after Moses. Shown only while Moses is on screen. -->
-    <div class="cta-band" id="upNextBand">
-      <div class="cta-bg"><img loading="lazy" src="assets/series/colossians/honaz.jpg" alt="Green fields at Colossae below the snow-topped ridge of Mount Honaz"></div>
-      <div class="cta-content">
-        <div class="cta-eyebrow reveal-item">Up Next</div>
-        <h2 class="cta-title reveal-item">Colossians</h2>
-        <p class="cta-text reveal-item">After Moses, a letter to a small church Paul had never visited. Meet the city, and the people who first heard it read aloud.</p>
-        <button class="cta-btn reveal-item" type="button" onclick="openColossians()">Meet the Church <span class="material-symbols-rounded">arrow_forward</span></button>
+    <div class="home-walk home-walk--next" id="upNext">
+      <div class="walk-label">Up next</div>
+      <div class="walk-list">
+        <div class="card walk-card">
+          <span class="material-symbols-rounded walk-icon" aria-hidden="true">history_edu</span>
+          <div class="walk-step">After Moses</div>
+          <h2 class="walk-title">Colossians</h2>
+          <p class="walk-desc">Meet the city, and the people who first heard Paul&rsquo;s letter read aloud.</p>
+          <button class="cta-btn" type="button" aria-label="Open Colossians" onclick="openColossians()">Open <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
+        </div>
       </div>
     </div>
 
@@ -12175,8 +12114,6 @@ function esc(str) {
 /* ═══════════════════════════════════════════════════
    INIT
    ═══════════════════════════════════════════════════ */
-let _ctaParallaxEls = [];
-let _ctaRaf = null;
 
 // Pull-down-to-dismiss for bottom-sheet modals: grab the header/handle and drag down.
 // Anything below the header keeps its own scroll — the gesture only starts from the grab zone.
@@ -14278,7 +14215,6 @@ function updateSeriesChrome() {
   const navLab = document.querySelector('.nav-tab[data-section="home"] .nav-label');
   if (navLab && s) navLab.textContent = s.nav || s.title;
   setHeroImages(activeSeries);
-  if (typeof setCtaImages === 'function') setCtaImages(activeSeries);
   // Only a series that ships Spectra artwork offers the Spectra page.
   const spItem = document.getElementById('spectraMenuItem');
   if (spItem) spItem.hidden = !(typeof spectraArt === 'function' && spectraArt());
@@ -14291,12 +14227,13 @@ function updateSeriesChrome() {
     if (l) l.textContent = ab ? 'Abide' : 'Community';
     if (ic) ic.textContent = ab ? 'spa' : 'groups';
   }
-  const _t = function (id, v, html) { const e = document.getElementById(id); if (e) { if (html) e.innerHTML = v; else e.textContent = v; } };
-  _t('ctaAbEyebrow', ab ? 'Practice' : 'Together');
+  const _t = function (id, v) { const e = document.getElementById(id); if (e) e.textContent = v; };
+  _t('ctaAbIcon', ab ? 'spa' : 'groups');
   _t('ctaAbTitle', ab ? 'Abide' : 'Community');
-  _t('ctaAbText', ab ? 'Twelve weeks of spiritual practices alongside the study \u2014 solitude, fasting, scripture memory, confession \u2014 each with a challenge to take up and space to respond.'
+  _t('ctaAbText', ab ? 'Twelve weeks of spiritual practices, each with a challenge to take up and space to respond.'
                     : 'More community materials coming soon.');
-  _t('ctaAbBtn', (ab ? 'Take Up the Practices' : 'Take a Look') + ' <span class="material-symbols-rounded">arrow_forward</span>', true);
+  const abBtn = document.getElementById('ctaAbBtn');
+  if (abBtn) abBtn.setAttribute('aria-label', ab ? 'Open Abide' : 'Open Community');
   document.body.dataset.series = activeSeries;
 }
 
@@ -15078,44 +15015,11 @@ function buildSpectraGallery() {
   }).join('');
 }
 
-/* The hero rotates every print; four of them back the CTA bands. The dark
+/* The hero rotates every print. The dark
    plates are the same artwork rendered light-on-dark (gen_spectra_plates.py). */
 if (typeof SERIES !== 'undefined' && SERIES.upperroom) SERIES.upperroom.hero = ["assets/series/spectra/dark/wk01.jpg", "assets/series/spectra/dark/wk02.jpg", "assets/series/spectra/dark/wk03.jpg", "assets/series/spectra/dark/wk04.jpg", "assets/series/spectra/dark/wk05.jpg", "assets/series/spectra/dark/wk06.jpg", "assets/series/spectra/dark/wk07.jpg", "assets/series/spectra/dark/wk08.jpg", "assets/series/spectra/dark/wk09.jpg", "assets/series/spectra/dark/wk10.jpg", "assets/series/spectra/dark/wk11.jpg", "assets/series/spectra/dark/wk12.jpg"];
 
-/* CTA bands, in DOM order: Study, Insights, Devotion, Listen. */
-const CTA_ART_BY_SERIES = {
-  // Moses runs blue -> red-orange down the page, the way the guide's
-  // gradients move from the first lesson to the last.
-  moses: [
-    ['assets/series/moses/hero-wk01.jpg', 'Blue motion-gradient artwork from week 1 of the Moses study guide'],
-    ['assets/series/moses/hero-wk04.jpg', 'Blue and red-orange motion-gradient artwork from week 4 of the Moses study guide'],
-    ['assets/series/moses/hero-wk07.jpg', 'Blue and red-orange motion-gradient artwork from week 7 of the Moses study guide'],
-    ['assets/series/moses/hero-wk10.jpg', 'Red-orange motion-gradient artwork from week 10 of the Moses study guide']
-  ],
-  upperroom: [
-    ['assets/series/spectra/dark/wk03.jpg', 'Linocut print of the disciples gathered around Jesus'],
-    ['assets/series/spectra/dark/wk01.jpg', 'Linocut print of a lantern casting light into darkness'],
-    ['assets/series/spectra/dark/wk05.jpg', 'Linocut print of an olive tree with a dove'],
-    ['assets/series/spectra/dark/wk08.jpg', 'Linocut print of a dove carrying a flame']
-  ]
-};
-const CTA_ART_DEFAULT = [
-  ['assets/olive-grove.jpg', 'Wind moving through an olive grove'],
-  ['assets/far-mountain.jpg', 'A distant mountain across an open plain'],
-  ['assets/pale-hills.jpg', 'Wide pale hills under a streaked sky'],
-  ['assets/golden-scrub.jpg', 'Golden scrub and dunes blurred by motion']
-];
-function setCtaImages(id) {
-  const list = CTA_ART_BY_SERIES[id] || CTA_ART_DEFAULT;
-  document.querySelectorAll('.cta-band .cta-bg img').forEach(function (img, i) {
-    const a = list[i];
-    if (!a || img.getAttribute('src') === a[0]) return;
-    img.setAttribute('src', a[0]);
-    img.setAttribute('alt', a[1]);
-  });
-}
-
-/* ── Up Next: Colossians — background page opened from the last Home band ── */
+/* ── Up Next: Colossians — background page opened from the Up Next card on Home ── */
 function openColossians() {
   const el = document.getElementById('colossians-overlay');
   if (!el) return;
@@ -16197,7 +16101,6 @@ function init() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCardTitles);
   let _fitT;
   window.addEventListener('resize', () => { clearTimeout(_fitT); _fitT = setTimeout(() => { fitCardTitles(); fitExploreTiles(); }, 150); });
-  initHomeCtas();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSheetDrags); else initSheetDrags();
   if (window.__splashSkipped) startHomeIntro();   // returning this session: reveal Home right away
   // Hero slideshow + entrance are held until the splash completes (startHomeIntro).
@@ -16248,63 +16151,6 @@ function initHeroSlideshow() {
   }
   _heroTimer = setTimeout(next, 3000);
 }
-function initHomeCtas() {
-  const bands = document.querySelectorAll('.cta-band');
-  if (!bands.length) return;
-  // Reveal-on-scroll. Observe the TITLE (not the tall band) so the reveal
-  // fires only when the centered text actually scrolls into view on mobile,
-  // not when the top of the 78dvh band first peeks in. A negative bottom
-  // rootMargin holds the trigger until the title is comfortably on screen.
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(function(entries) {
-      entries.forEach(function(e) {
-        if (e.isIntersecting) {
-          const band = e.target.closest('.cta-band');
-          if (band) band.classList.add('in-view');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.6, rootMargin: '0px 0px -12% 0px' });
-    bands.forEach(function(b) {
-      const trigger = b.querySelector('.cta-title') || b;
-      io.observe(trigger);
-    });
-    const _showcase = document.getElementById('stopsShowcase');
-    if (_showcase) {
-      const sio = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-          if (e.isIntersecting) { e.target.classList.add('in-view'); sio.unobserve(e.target); }
-        });
-      }, { threshold: 0.3 });
-      sio.observe(_showcase);
-    }
-  } else {
-    bands.forEach(function(b) { b.classList.add('in-view'); });
-    const _sc = document.getElementById('stopsShowcase');
-    if (_sc) _sc.classList.add('in-view');
-  }
-  // Lightweight parallax (skipped when reduced-motion is requested)
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) {
-    _ctaParallaxEls = Array.prototype.slice.call(document.querySelectorAll('.cta-bg'));
-    window.addEventListener('scroll', _onCtaScroll, { passive: true });
-    _onCtaScroll();
-  }
-}
-function _onCtaScroll() {
-  if (_ctaRaf || activeSection !== 'home') return;
-  _ctaRaf = requestAnimationFrame(function() {
-    _ctaRaf = null;
-    const vh = window.innerHeight;
-    _ctaParallaxEls.forEach(function(bg) {
-      const r = bg.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      const progress = (r.top + r.height / 2 - vh / 2) / vh;
-      bg.style.transform = 'translateY(' + (progress * 8).toFixed(2) + '%)';
-    });
-  });
-}
-
 
 </script>
 
@@ -16529,7 +16375,7 @@ function _onCtaScroll() {
   </div>
   <div class="guide-body" id="install-body">
     <div class="guide-inner">
-      <div class="guide-eyebrow">Fellowship Fayetteville</div>
+      <div class="guide-eyebrow">Fellowship Sermon Series</div>
       <h1 class="guide-display" id="install-title">Download<br>the App</h1>
       <div id="install-native" style="display:none;">
         <button class="cta-btn inst-install-btn" type="button" onclick="installNative()">
