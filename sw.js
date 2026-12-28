@@ -2,7 +2,7 @@
 // Precaches the app shell + displayed images so the app works offline after
 // the first online visit. Audio/video stream (not precached). The unused
 // full-size day itinerary PNGs are intentionally excluded.
-const CACHE = 'acts-fellowship-v93';
+const CACHE = 'acts-fellowship-v94';
 const PRECACHE = [
   "./",
   "index.html",
@@ -49,6 +49,8 @@ const PRECACHE = [
   "assets/pale-hills.jpg",
   "assets/golden-scrub.jpg",
   "assets/far-mountain.jpg",
+  "assets/splash/splash3d.js",
+  "assets/splash/three.module.min.js",
   "assets/icon-192.png",
   "assets/icon-512.png"
 ];

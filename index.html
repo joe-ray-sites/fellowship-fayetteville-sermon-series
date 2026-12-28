@@ -482,8 +482,15 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   transition: opacity 0.85s ease;
 }
 .splash.hide { opacity: 0; pointer-events: none; }
+/* The three.js scene (assets/splash/splash3d.js) draws everything but the words. The mark,
+   streaks, burst and rays below are the flat version, used when WebGL is missing or slow. */
+.splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s ease; }
+.splash.is-3d .splash-canvas { opacity: 1; }
+.splash:not(.is-flat):not(.is-still) .splash-logo,
+.splash:not(.is-flat) .splash-streaks, .splash.is-3d .splash-glow { display: none; }
+.splash.burst .splash-symbols, .splash.burst .splash-title { opacity: 0; transition: opacity 0.35s ease; animation: none; }
 /* No z-index here: the streaks (0) must pass behind the letters, the burst (1) in front. */
-.splash-logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+.splash-logo-wrap { width: 168px; height: 168px; position: relative; display: flex; align-items: center; justify-content: center; }
 .splash-glow {
   position: absolute; width: 220px; height: 220px; border-radius: 50%;
   background: radial-gradient(circle, rgba(120,180,255,0.42) 0%, rgba(120,180,255,0) 68%);
@@ -547,14 +554,11 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 .splash-logo {
   width: 148px; height: 148px; object-fit: contain; position: relative; z-index: 2;
   filter: drop-shadow(0 10px 30px rgba(0,0,0,0.55));
-  animation: splashSpin 5s cubic-bezier(0.45, 0.05, 0.2, 1) both;
 }
-@keyframes splashSpin {
-  0%   { transform: rotate(0deg) scale(0.55); opacity: 0; }
-  12%  { opacity: 1; }
-  85%  { transform: rotate(690deg) scale(1.05); }
-  100% { transform: rotate(720deg) scale(1); opacity: 1; }
-}
+/* flat version: each piece slides in from the direction it points */
+.splash.is-flat .splash-logo { overflow: visible; }
+.splash.is-flat .splash-logo path { animation: splashPiece 0.9s cubic-bezier(0.2, 0.7, 0.25, 1) var(--d) both; }
+@keyframes splashPiece { from { transform: translate(var(--x), var(--y)); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
 .splash-symbols, .splash-title { position: relative; z-index: 0; }
 .splash-symbols { display: flex; gap: 10px; }
 .splash-sym {
@@ -1718,11 +1722,11 @@ body:not([data-series="moses"]) .home-legal-year { display: none; }
 .app-title-a { font-weight: 700; color: var(--md-sys-color-on-surface); }
 .app-title-b { font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
 
-/* Splash: ice white on navy, and it keeps the original spin.
+/* Splash: ice white on navy.
    This rule is the authoritative one — it sits after the .splash-logo block up in
    the splash section and wins by source order. */
 .splash-logo {
-  width: 132px; height: 132px; color: #F4F9FF;
+  width: 168px; height: 168px; color: #F4F9FF;
 }
 
 /* Home hero: sits over photography, so it stays white with a shadow.
@@ -3735,6 +3739,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 
 <!-- Cinematic entry splash -->
 <div id="splash" class="splash" role="presentation" aria-hidden="true">
+  <canvas class="splash-canvas" id="splashCanvas"></canvas>
   <div class="splash-logo-wrap">
     <div class="splash-streaks"><i style="--a:-5.2deg;--h:2px;--t:1.50s;--d:0.00s"></i><i style="--a:10.6deg;--h:4px;--t:2.35s;--d:0.71s"></i><i style="--a:26.4deg;--h:1.5px;--t:2.01s;--d:1.43s"></i><i style="--a:29.2deg;--h:6px;--t:1.67s;--d:0.28s"></i><i style="--a:45.0deg;--h:3px;--t:2.52s;--d:0.99s"></i><i style="--a:47.7deg;--h:2px;--t:2.18s;--d:1.71s"></i><i style="--a:63.5deg;--h:8px;--t:1.84s;--d:0.55s"></i><i style="--a:79.3deg;--h:2px;--t:1.50s;--d:1.26s"></i><i style="--a:82.1deg;--h:4px;--t:2.35s;--d:0.11s"></i><i style="--a:97.9deg;--h:1.5px;--t:2.01s;--d:0.82s"></i><i style="--a:100.7deg;--h:6px;--t:1.67s;--d:1.54s"></i><i style="--a:116.5deg;--h:3px;--t:2.52s;--d:0.39s"></i><i style="--a:132.3deg;--h:2px;--t:2.18s;--d:1.10s"></i><i style="--a:135.0deg;--h:8px;--t:1.84s;--d:1.81s"></i><i style="--a:150.8deg;--h:2px;--t:1.50s;--d:0.66s"></i><i style="--a:153.6deg;--h:4px;--t:2.35s;--d:1.38s"></i><i style="--a:169.4deg;--h:1.5px;--t:2.01s;--d:0.22s"></i><i style="--a:185.2deg;--h:6px;--t:1.67s;--d:0.94s"></i><i style="--a:188.0deg;--h:3px;--t:2.52s;--d:1.65s"></i><i style="--a:203.8deg;--h:2px;--t:2.18s;--d:0.49s"></i><i style="--a:206.6deg;--h:8px;--t:1.84s;--d:1.21s"></i><i style="--a:222.4deg;--h:2px;--t:1.50s;--d:0.06s"></i><i style="--a:238.1deg;--h:4px;--t:2.35s;--d:0.77s"></i><i style="--a:240.9deg;--h:1.5px;--t:2.01s;--d:1.49s"></i><i style="--a:256.7deg;--h:6px;--t:1.67s;--d:0.33s"></i><i style="--a:259.5deg;--h:3px;--t:2.52s;--d:1.04s"></i><i style="--a:275.3deg;--h:2px;--t:2.18s;--d:1.76s"></i><i style="--a:291.1deg;--h:8px;--t:1.84s;--d:0.60s"></i><i style="--a:293.9deg;--h:2px;--t:1.50s;--d:1.32s"></i><i style="--a:309.7deg;--h:4px;--t:2.35s;--d:0.17s"></i><i style="--a:312.4deg;--h:1.5px;--t:2.01s;--d:0.88s"></i><i style="--a:328.2deg;--h:6px;--t:1.67s;--d:1.59s"></i><i style="--a:344.0deg;--h:3px;--t:2.52s;--d:0.44s"></i><i style="--a:346.8deg;--h:2px;--t:2.18s;--d:1.16s"></i></div>
     <div class="splash-burst"></div>
@@ -3762,6 +3767,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   try { var _sd = new Date(); _today = _sd.getFullYear() + '-' + (_sd.getMonth() + 1) + '-' + _sd.getDate(); } catch (e) {}
   var _splashSeen = false;
   try { _splashSeen = _today !== '' && localStorage.getItem('acts-splash-date') === _today; } catch (e) {}
+  if (/[?&]splash\b/.test(location.search)) _splashSeen = false;   // ?splash replays it on demand
   if (_splashSeen) {
     window.__splashSkipped = true;                 // init() releases the held hero immediately
     if (splash.parentNode) splash.parentNode.removeChild(splash);
@@ -3789,30 +3795,72 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   var pool = ['\u0394','\u039E','\u03A6','\u03A8','\u0398','\u03A3','\u0393','\u0391','\u03A0','\u03A9','\u039B','\u03CC','\u03B3','\u03BF','\u03C2'];
   var frozen = [false,false,false,false,false];
   if (reduce) {
+    splash.classList.add('is-still');
     for (var r=0;r<cells.length;r++) cells[r].textContent = targets[r] || '';
     setTimeout(done, 1200);
     return;
   }
-  var DURATION = 5000;
-  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-  var running = true;
-  function elapsed(){ return ((window.performance && performance.now) ? performance.now() : Date.now()) - t0; }
+  var running = true, finished = false, started = false, scene3d = null;
+  var t0 = Date.now();
   function tick(){
     if (!running) return;
     for (var i=0;i<cells.length;i++){ if (!frozen[i]) cells[i].textContent = pool[Math.floor(Math.random()*pool.length)]; }
-    var p = Math.min(elapsed()/DURATION, 1);
-    setTimeout(tick, 40 + 520 * p * p);            // shuffle decelerates toward the end
+    var p = Math.min((Date.now() - t0) / 5000, 1);
+    setTimeout(tick, 40 + 260 * p * p);            // shuffle decelerates toward the end
   }
   tick();
-  for (var k=0;k<cells.length;k++){                 // freeze left-to-right every 0.75s
-    (function(idx){ setTimeout(function(){ frozen[idx] = true; cells[idx].textContent = targets[idx]; }, 750 * (idx + 1)); })(k);
+  // Each pair that locks settles a letter; the last pair settles two.
+  function onLand(i){ var k = i === 7 ? 4 : i / 2; if (k < cells.length && k % 1 === 0) { frozen[k] = true; cells[k].textContent = targets[k]; } }
+  function onBurst(){ running = false; splash.classList.add('burst'); }
+  function onHandoff(){
+    if (finished) return;
+    finished = true; running = false;
+    splash.classList.add('hide');                  // reveal + play the hero in sync with the fade
+    document.body.style.overflow = '';
+    if (window.startHomeIntro) window.startHomeIntro();
+    setTimeout(function(){
+      if (scene3d) { try { scene3d.dispose(); } catch (e) {} }
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 950);
   }
-  setTimeout(function(){
-    running = false;
-    splash.classList.add('burst');                                   // blue light breaks out from behind the logo
-    setTimeout(function(){ splash.classList.add('hide'); document.body.style.overflow = ''; if (window.startHomeIntro) window.startHomeIntro(); }, 500);  // reveal + play the hero in sync with the fade
-    setTimeout(function(){ if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 1400);
-  }, DURATION);
+  var logo = splash.querySelector('.splash-logo');
+  var markPath = document.querySelector('#fmark path').getAttribute('d');
+
+  // Same choreography in plain SVG, for when the 3D scene can't run.
+  function playFlat(){
+    if (started) return;
+    started = true;
+    var order = [1, 5, 3, 7, 6, 2, 0, 4];          // pairs: N+S, E+W long, then N+S, E+W short
+    var from = ['0,-420', '0,420', '320,0', '-320,0'];
+    var subs = markPath.split(/(?=M)/).filter(function(x){ return x.trim(); });
+    logo.setAttribute('viewBox', '0 0 100 100');
+    logo.innerHTML = order.map(function(n, i){
+      var v = from[i % 4].split(',');
+      return '<path fill="currentColor" d="' + subs[n] + '" style="--x:' + v[0] + 'px;--y:' + v[1] + 'px;--d:' + (0.35 + Math.floor(i / 2) * 0.68) + 's"/>';
+    }).join('');
+    splash.classList.add('is-flat');
+    for (var i=0;i<8;i++) (function(i){ setTimeout(function(){ onLand(i); }, 1250 + Math.floor(i / 2) * 680); })(i);
+    setTimeout(onBurst, 3910);
+    setTimeout(onHandoff, 4410);
+  }
+  function play3d(){
+    if (started || !scene3d || document.readyState === 'loading') return;   // wait out the page parse
+    started = true;
+    splash.classList.add('is-3d');
+    scene3d.resize();
+    scene3d.play({ onLand: onLand, onBurst: onBurst, onHandoff: onHandoff });
+  }
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(play3d, 60); });
+  import('./assets/splash/splash3d.js').then(function(m){
+    if (started) return;
+    scene3d = m.create(document.getElementById('splashCanvas'), {
+      path: markPath,
+      anchor: function(){ var r = splash.querySelector('.splash-logo-wrap').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    });
+    play3d();
+  }).catch(function(){ playFlat(); });
+  setTimeout(function(){ if (!scene3d) playFlat(); }, 4000);
+  setTimeout(onHandoff, 13000);                    // never trap anyone behind the splash
 })();
 </script>
 
