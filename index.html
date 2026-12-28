@@ -1729,6 +1729,18 @@ body:not([data-series="moses"]) .home-legal-year { display: none; }
   width: 168px; height: 168px; color: #F4F9FF;
 }
 
+/* The hero mark is drawn in three.js (createHeroMark in assets/splash/splash3d.js). The flat
+   SVG is the fallback: hidden only while the 3D one is coming (.is-3d), restored if it can't. */
+.hero-logo-float { pointer-events: none; }
+.hero-logo-float svg { display: block; width: 100%; height: 100%; }
+.hero-logo-float canvas {
+  position: absolute; left: -80%; top: -80%; width: 260%; height: 260%; display: none;   /* 2.6 = HERO_PAD */
+  -webkit-mask: radial-gradient(circle closest-side, #000 62%, transparent 98%);
+          mask: radial-gradient(circle closest-side, #000 62%, transparent 98%);
+}
+.hero-logo-float.is-3d svg { visibility: hidden; }
+.hero-logo-float.is-3d canvas { display: block; }
+
 /* Home hero: sits over photography, so it stays white with a shadow.
    The cruise badge it replaces was a circle low on the right, which the old
    four-line text block cleared. A square mark at that size and height crosses
@@ -3677,6 +3689,7 @@ html[data-mono="1"] .header-menu { border: 1px solid #000000; }
 /* Photography and artwork go black & white. */
 html[data-mono="1"] img { filter: grayscale(1); }
 html[data-mono="1"] .home-hero-bg { filter: grayscale(1) brightness(0.65); }
+html[data-mono="1"] .hero-logo-float canvas { filter: grayscale(1); }
 
 html[data-mono="1"] #splash { filter: grayscale(1); }
 /* User-picked note colours and highlights render monochrome while the mode
@@ -3986,7 +3999,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
         <div class="hero-eyebrow fade-up">Fellowship &nbsp;&middot;&nbsp; Sermon Series</div>
         <div class="hero-h1 fade-up delay-1">Moses</div>
       </div>
-      <svg class="hero-logo-float fade-up delay-2" role="img" aria-label="Fellowship Sermon Series" focusable="false"><use href="#fmark"/></svg>
+      <div class="hero-logo-float fade-up delay-2" id="heroMark" role="img" aria-label="Fellowship Sermon Series"><svg aria-hidden="true" focusable="false"><use href="#fmark"/></svg><canvas aria-hidden="true"></canvas></div>
     </div>
 
     <!-- One card per tab. The second card is Abide or Community, set by updateSeriesChrome(). -->
@@ -16216,8 +16229,25 @@ function startHomeIntro() {
   window._homeIntroStarted = true;
   document.documentElement.classList.remove('pre-splash');   // release the paused hero entrance
   initHeroSlideshow();
+  initHeroMark();
 }
 window.startHomeIntro = startHomeIntro;
+
+function initHeroMark() {
+  const box = document.getElementById('heroMark');
+  if (!box) return;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flat = () => box.classList.remove('is-3d');
+  let late = false;
+  const giveUp = setTimeout(() => { late = true; flat(); }, 5000);   // slow network: keep the flat mark
+  box.classList.add('is-3d');
+  import('./assets/splash/splash3d.js').then((m) => {
+    clearTimeout(giveUp);
+    if (late) return;
+    const hero = m.createHeroMark(box.querySelector('canvas'), { path: document.querySelector('#fmark path').getAttribute('d'), still });
+    setTimeout(() => hero.start(), still ? 0 : 450);                 // after the headline has begun to rise
+  }).catch(() => { clearTimeout(giveUp); flat(); });
+}
 
 function initHeroSlideshow() {
   if (typeof _heroTimer !== 'undefined' && _heroTimer) { clearTimeout(_heroTimer); _heroTimer = null; }

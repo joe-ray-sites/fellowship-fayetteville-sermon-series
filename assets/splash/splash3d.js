@@ -45,6 +45,83 @@ function piecesFrom(d) {
 
 const FULL_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
+function addLights(scene) {
+  const hemi = new THREE.HemisphereLight(0xdcebff, 0x0b2a5c, 1.5); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 8); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x3f8cff, 3); rim.position.set(6, -4, 2); scene.add(rim);
+  return { hemi, key, rim };
+}
+
+function pieceMesh(p, keep) {
+  const geo = keep(new THREE.ExtrudeGeometry(p.shape, {
+    depth: 0.16, curveSegments: 14, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.012, bevelOffset: -0.012, bevelSegments: 2,
+  }));
+  geo.translate(-p.c.x, -p.c.y, -0.08);
+  return new THREE.Mesh(geo, keep(new THREE.MeshStandardMaterial({ color: 0xf4f9ff, roughness: 0.38, metalness: 0.08, emissive: 0x2f7bff })));
+}
+
+/* The Home hero's mark: the same pieces on a transparent canvas, HERO_PAD times the mark's
+   width so they have room to fly in. Assembles once, then turns slowly while it is on screen. */
+export const HERO_PAD = 2.6;
+export function createHeroMark(canvas, { path, still }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const scene = new THREE.Scene(), mark = new THREE.Group(), trash = [];
+  const keep = (x) => { trash.push(x); return x; };
+  const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.atan(HERO_PAD / CAM_Z)), 1, 1, 40);
+  camera.position.z = CAM_Z;
+  const { hemi, key, rim } = addLights(scene); scene.add(mark);
+  // White faces, blue edges: light the faces head-on and keep the blue light to the sides.
+  hemi.color.set(0x6fa4ff); hemi.groundColor.set(0x1452c8); hemi.intensity = 1.1;
+  key.position.set(-0.6, 1.2, 8); key.intensity = 3; rim.position.set(6, -4, -1.5); rim.intensity = 1.5;
+  const pieces = piecesFrom(path).map((p, i) => { const mesh = pieceMesh(p, keep); mark.add(mesh); return { ...p, mesh, start: i >> 1 }; });
+  const BEAT = 0.34, FLY = 0.85, DONE = 3 * BEAT + FLY;
+
+  function renderAt(t) {
+    pieces.forEach((p, i) => {
+      const at = p.start * BEAT, u = clamp((t - at) / FLY), s = t - at - FLY, away = Math.pow(1 - u, 1.9);
+      const off = away * (HERO_PAD + 0.4) + (s > 0 ? -0.05 * Math.exp(-9 * s) * Math.sin(24 * s) : 0);
+      const roll = away * Math.PI * 1.5 * (i % 2 ? -1 : 1);
+      p.mesh.visible = t > at;
+      p.mesh.position.set(p.c.x + p.dir.x * off, p.c.y + p.dir.y * off, away * 1.2);
+      p.mesh.rotation.set(p.flat ? roll : away * 0.7, p.flat ? away * 0.7 : roll, 0);
+      p.mesh.material.emissiveIntensity = s > 0 ? 0.8 * Math.exp(-3.5 * s) : 0.25;
+    });
+    const idle = Math.max(0, t - DONE), ease = smooth(0, 2.5, idle);
+    mark.rotation.set(0.2 + 0.1 * ease * Math.sin(idle * 0.5), -0.5 + 0.5 * (1 - Math.cos(idle * 0.45)), 0);
+    renderer.render(scene, camera);
+  }
+
+  let t = still ? DONE + 3 : 0, last = 0, raf = 0, seen = false;
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    if (t > DONE + 1 && now - last < 30) return;              // the slow turn needs only ~30 a second
+    if (last) t += Math.min((now - last) / 1000, 0.1);
+    last = now;
+    renderAt(t);
+  };
+  const run = () => {                                          // draw only while someone can see it
+    const on = seen && !document.hidden && !still;
+    if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const fit = () => {
+    const w = canvas.clientWidth;
+    if (!w) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, w, false);
+    renderAt(t);
+  };
+  fit();
+  return {
+    renderAt,
+    start() {
+      new ResizeObserver(fit).observe(canvas);
+      new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }).observe(canvas);
+      document.addEventListener('visibilitychange', run);
+    },
+    dispose() { cancelAnimationFrame(raf); trash.forEach((x) => x.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+  };
+}
+
 export function create(canvas, { path, anchor }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
@@ -55,19 +132,12 @@ export function create(canvas, { path, anchor }) {
   const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
   /* ── the eight pieces ── */
-  const hemi = new THREE.HemisphereLight(0xdcebff, 0x0b2a5c, 1.5); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 8); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x3f8cff, 3); rim.position.set(6, -4, 2); scene.add(rim);
+  const { hemi, key, rim } = addLights(scene);
   const mark = new THREE.Group(); scene.add(mark);
   const quad = keep(new THREE.PlaneGeometry(1, 1));
 
   const pieces = piecesFrom(path).map((p, i) => {
-    const geo = keep(new THREE.ExtrudeGeometry(p.shape, {
-      depth: 0.16, curveSegments: 14, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.012, bevelOffset: -0.012, bevelSegments: 2,
-    }));
-    geo.translate(-p.c.x, -p.c.y, -0.08);
-    const mat = keep(new THREE.MeshStandardMaterial({ color: 0xf4f9ff, roughness: 0.38, metalness: 0.08, emissive: 0x2f7bff }));
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = pieceMesh(p, keep), mat = mesh.material;
     mesh.layers.enable(1);
     mark.add(mesh);
     const trailMat = keep(new THREE.ShaderMaterial({
