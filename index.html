@@ -58,6 +58,16 @@
   --md-sys-elevation-2: 0 3px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
   --md-sys-elevation-3: 0 6px 12px rgba(0,0,0,0.4), 0 4px 8px rgba(0,0,0,0.3);
 }
+/* Opened from the Home Screen, an iPhone also BLURS a strip reaching about 28px below its status bar (Safari
+   never does), so 12px left the top line of the header soft. 28px clears it; the nav gives back 24px. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --hdr-top: calc(var(--sat) + min(var(--sat), 28px));
+      --nav-sab: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));
+    }
+  }
+}
 [data-theme="light"] {
   --md-sys-color-primary: #960000;
   --md-sys-color-on-primary: #F9F1E1;
@@ -2526,7 +2536,7 @@ a.header-menu-item { text-decoration: none; box-sizing: border-box; }
 }
 .lightbox-close {
   position: absolute;
-  top: 16px; right: 16px;
+  top: calc(16px + var(--hdr-top)); right: 16px;
   width: 48px; height: 48px;
   border-radius: 50%;
   background: rgba(255,255,255,0.15);
@@ -2768,7 +2778,7 @@ a.header-menu-item { text-decoration: none; box-sizing: border-box; }
   transition: max-height 0.35s ease, border-radius 0.35s ease;
 }
 .script-modal-container.fullscreen {
-  border-radius: 0; max-height: min(100dvh, 100%);
+  border-radius: 0; max-height: min(100dvh, 100%); padding-top: var(--hdr-top);
 }
 .script-modal-drag {
   width: 36px; height: 4px; border-radius: 2px;
@@ -2854,7 +2864,7 @@ a.header-menu-item { text-decoration: none; box-sizing: border-box; }
   width: 100%; max-width: 640px;
   /* 92dvh normally; when the keyboard pins the overlay to the visual viewport,
      100% of that smaller box wins, so the sheet never overflows the screen. */
-  height: min(92dvh, 100%); display: flex;
+  height: min(92dvh, calc(100% - var(--hdr-top))); display: flex;
   flex-direction: column;
   box-shadow: 0 -4px 32px rgba(0,0,0,0.35);
 }
