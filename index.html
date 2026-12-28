@@ -1055,8 +1055,7 @@ body:not([data-series="moses"]) .home-legal-year { display: none; }
    taller. Tapping the pill drops a small menu of the options. Used in both
    audio cards (.np-panel header popover + .listen-now-playing). */
 .speed-menu { position: relative; }
-.np-panel .speed-menu,
-.listen-now-playing .speed-menu { position: absolute; top: 9px; right: 14px; margin: 0; }
+.np-panel .speed-menu { position: absolute; top: 9px; right: 14px; margin: 0; }
 /* reserve room so the (truncating) title can't run under the pill */
 .np-panel .np-title,
 .listen-now-playing .lnp-title { padding-right: 60px; }
@@ -2472,6 +2471,7 @@ body:not([data-series="moses"]) .home-legal-year { display: none; }
   animation: npDrop 0.18s ease;
 }
 .header-menu.open { display: block; }
+.header-menu-item[hidden] { display: none; }
 .header-menu-item {
   display: flex; align-items: center; gap: 14px; width: 100%;
   padding: 12px 14px; border-radius: 12px; border: none; background: transparent;
@@ -2502,6 +2502,184 @@ a.header-menu-item { text-decoration: none; box-sizing: border-box; }
 .lnp-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--md-sys-color-primary); display: flex; align-items: center; gap: 6px; }
 .lnp-eyebrow .material-symbols-rounded { font-size: 16px; }
 .lnp-title { font-size: 15px; font-weight: 600; color: var(--md-sys-color-on-surface); margin: 2px 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── LISTEN: the read-along transcript (SW v97) ──────────────────────────────
+   Ported from the Harry Potter app's "Listen > Words". The quote-bubble button
+   shows on the player for episodes named in LISTEN_WORDS. It sets
+   html.words-open, which turns the player into a reading stage between the
+   header and the bottom nav: a compact bar over the episode's words, lit as
+   they are spoken. Words come from tools/transcripts.py. The header's A-/A+
+   sizes the text (--tz). ── */
+:root { --stage: #15110D; --stage-ink: #F9F1E1; --stage-dim: #A79C8B; --stage-accent: #E8A08F; --stage-btn: #E0705A; --stage-btn-on: #15110D; }
+body[data-series="moses"] { --stage: #07101F; --stage-ink: #FFFFFF; --stage-dim: #92A0B8; --stage-accent: #F29072; --stage-btn: #1C62C4; --stage-btn-on: #FFFFFF; }
+.ap-skip {
+  display: none; width: 40px; height: 40px; border-radius: 50%; padding: 0;
+  align-items: center; justify-content: center; flex-shrink: 0;
+  background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ap-skip:disabled { opacity: 0.35; cursor: default; }
+.lnp-note { display: none; font-size: 13px; line-height: 1.4; margin: 8px 0 0; color: var(--md-sys-color-on-surface); }
+.listen-now-playing.has-error .lnp-note { display: block; }
+.listen-now-playing.no-episodes { display: none; }
+.lnp-tools .speed-menu { position: relative; top: auto; right: auto; }
+.lnp-tools { position: absolute; top: 9px; right: 14px; display: flex; align-items: center; gap: 4px; }
+.lnp-words-btn {
+  display: none; position: relative;
+  width: 40px; height: 40px; margin: -5px -2px; padding: 0;
+  border-radius: 50%; border: 0; background: none;
+  align-items: center; justify-content: center;
+  color: var(--md-sys-color-primary); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s;
+}
+.listen-now-playing.has-words .lnp-words-btn, html.words-open .lnp-words-btn { display: inline-flex; }
+.listen-now-playing.has-words .lnp-eyebrow, .listen-now-playing.has-words .lnp-title { padding-right: 112px; }
+.lnp-words-btn:active { background: var(--md-sys-color-surface-container); }
+.lnp-words-btn:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+.lnp-words-icon { width: 26px; height: 26px; display: block; }
+.lnp-words-btn .wi-on, .lnp-words-btn[aria-pressed="true"] .wi-off { display: none; }
+.lnp-words-btn[aria-pressed="true"] .wi-on { display: block; }
+.lnp-words { display: none; }
+
+/* the stage (phone and desktop alike; position lives in the two media blocks) */
+html.words-open,
+html.words-open body { overflow: hidden; }
+html.words-open #podcastCards { display: none; }
+html.words-open .listen-now-playing {
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 100%), var(--stage);
+  color: var(--stage-ink);
+  animation: wordsIn 0.24s ease both;
+}
+@keyframes wordsIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* the compact bar */
+html.words-open .lnp-main { flex: none; padding: 8px 12px 6px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+html.words-open .lnp-eyebrow, html.words-open .lnp-title { display: none; }
+html.words-open .lnp-note { color: var(--stage-ink); margin: 4px 0 2px; }
+html.words-open .audio-controls { gap: 2px; flex-wrap: wrap; }
+html.words-open .ap-skip { display: flex; }
+html.words-open .ap-jump, html.words-open .ap-skip { width: 40px; height: 40px; color: var(--stage-ink); }
+html.words-open .ap-jump:active, html.words-open .ap-skip:active, html.words-open .lnp-words-btn:active { background: rgba(255,255,255,0.12); }
+html.words-open .ap-jump .material-symbols-rounded { font-size: 24px; }
+html.words-open .ap-skip .material-symbols-rounded { font-size: 22px; }
+html.words-open .play-btn { width: 44px; height: 44px; margin: 0 4px; background: var(--stage-btn); color: var(--stage-btn-on); }
+html.words-open .play-btn .material-symbols-rounded { font-size: 26px; }
+html.words-open .play-btn:focus-visible, html.words-open .ap-jump:focus-visible, html.words-open .ap-skip:focus-visible,
+html.words-open .lnp-words-btn:focus-visible, html.words-open .speed-toggle:focus-visible,
+html.words-open #lnpControls .progress-bar-track:focus-visible { outline-color: var(--stage-ink); }
+html.words-open .audio-progress-wrap { position: relative; margin-top: 2px; flex: 1 0 100%; }
+html.words-open #lnpControls .progress-bar-track { width: auto; height: 8px; margin: 6px 52px; background: rgba(255,255,255,0.16); border-color: transparent; }
+html.words-open #lnpControls .progress-bar-fill { background: var(--stage-btn); }
+html.words-open #lnpControls .progress-bar-fill::after { width: 16px; height: 16px; right: -8px; background: var(--stage-ink); border-color: var(--stage-btn); box-shadow: none; }
+html.words-open .time-display { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); align-items: center; pointer-events: none; color: var(--stage-dim); }
+html.words-open .lnp-words-btn { color: var(--stage-ink); }
+html.words-open .speed-toggle { background: rgba(255,255,255,0.12); color: var(--stage-ink); }
+/* the header row (SW v29): a chevron and the chapter's name, all one button back to the player */
+.lnp-collapse { display: none; }
+html.words-open .lnp-collapse {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; margin: 0 0 4px; padding: 2px 104px 2px 0;
+  border: 0; background: none; color: var(--stage-ink); font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lnp-collapse-ic {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.14); transition: background 0.2s;
+}
+.lnp-collapse-ic .material-symbols-rounded { font-size: 28px; }
+html.words-open .lnp-collapse:active .lnp-collapse-ic { background: rgba(255,255,255,0.3); transition: none; }
+@media (hover: hover) { html.words-open .lnp-collapse:hover .lnp-collapse-ic { background: rgba(255,255,255,0.22); } }
+html.words-open .lnp-collapse:focus-visible { outline: 2px solid var(--stage-ink); outline-offset: 2px; border-radius: 24px; }
+.lnp-collapse-txt { display: flex; flex-direction: column; min-width: 0; }
+.lnp-collapse-ch { font-family: var(--ff-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stage-accent); }
+.lnp-collapse-t { font-family: var(--ff-serif); font-size: 18px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.words-open .lnp-tools { top: 12px; }
+html.words-open .audio-controls { justify-content: center; }
+html.words-open .speed-pop { top: calc(100% + 6px); bottom: auto; }
+
+/* the page of words */
+html.words-open .lnp-words { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+.lw-scroll {
+  position: relative; flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 26px 24px 0; --lw-fade-b: 64px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - var(--lw-fade-b)), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - var(--lw-fade-b)), transparent 100%);
+  scrollbar-width: none;
+}
+.lw-scroll::-webkit-scrollbar { display: none; }
+.lw-scroll:focus-visible { outline: 2px solid var(--stage-ink); outline-offset: -4px; }
+.lw-page { max-width: 34em; margin: 0 auto; font-family: var(--ff-serif); font-size: calc(clamp(19px, 5.3vw, 22px) * var(--tz, 1)); line-height: 1.55; color: var(--stage-dim); }
+.lw-head { text-align: center; margin: 0 0 14px; }
+.lw-eyebrow { font-family: var(--ff-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stage-accent); }
+.lw-title { font-family: var(--ff-serif); font-size: 28px; line-height: 1.15; font-weight: 600; color: var(--stage-ink); margin: 8px 0 0; }
+.lw-p { margin: 0 0 0.85em; }
+.lw-p--first::first-letter { float: left; font-size: 3.2em; line-height: 0.86; font-weight: 600; margin: 0.07em 0.08em 0 0; color: var(--stage-accent); }
+.lw-auto { margin: 12px auto 26px; font-family: var(--ff-sans); font-size: 13px; line-height: 1.45; max-width: 26em; color: var(--stage-dim); }
+.lw-end svg { width: 24px; height: 24px; display: block; margin: 0 auto; }
+.lw-w { border-radius: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease, text-shadow 0.2s ease; }
+.lw-p.is-cur .lw-w.is-on { color: var(--stage-ink); text-shadow: 0 0 14px rgba(255,255,255,0.3); }
+.lw-w:active { background: rgba(255,255,255,0.14); }
+@media (hover: hover) { .lw-w:hover { background: rgba(255,255,255,0.08); } }
+.lw-msg { text-align: center; font-style: italic; font-size: 17px; line-height: 1.5; max-width: 22em; margin: 26px auto; }
+.lw-retry { font: inherit; color: var(--stage-ink); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.lw-end { height: 55vh; padding-top: 14px; text-align: center; color: var(--stage-accent); }
+.lw-end-label { display: block; margin-top: 8px; font-family: var(--ff-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stage-dim); }
+.lw-follow {
+  position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%);
+  display: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 20px;
+  font-family: var(--ff-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  background: var(--stage-btn); color: var(--stage-btn-on); border: 0; cursor: pointer;
+  box-shadow: 0 8px 22px -6px rgba(0,0,0,0.55);
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-follow.is-shown { display: inline-flex; animation: wordsIn 0.2s ease both; }
+.lw-follow .material-symbols-rounded { font-size: 18px; }
+.lw-follow:focus-visible { outline: 2px solid var(--stage-ink); outline-offset: 2px; }
+
+/* the stage is fixed between the top bar and the bottom nav */
+html.words-open .listen-now-playing {
+  z-index: 95;
+  top: calc(56px + var(--hdr-top)); bottom: calc(80px + var(--nav-sab)); left: 0; right: 0;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+@media (min-width: 744px) { html.words-open .lw-page { font-size: calc(23px * var(--tz, 1)); } }
+/* phone on its side (SW v37): the words take the whole screen. The top bar and the nav step away and the
+   controls fold into one slim row: chapter (tap = back to the player) · transport · seek bar · words + speed. */
+@media (orientation: landscape) and (max-height: 499px) {
+  html.words-open .top-app-bar, html.words-open .bottom-nav { display: none; }
+  html.words-open .listen-now-playing { top: 0; bottom: 0; }
+  html.words-open .lnp-main {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px;
+    padding: 4px calc(128px + env(safe-area-inset-right, 0px)) 4px calc(8px + env(safe-area-inset-left, 0px));
+  }
+  html.words-open .lnp-collapse { flex: 1 1 150px; max-width: 240px; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0; gap: 8px; }
+  html.words-open .lnp-collapse-ic { width: 36px; height: 36px; }
+  html.words-open .lnp-collapse-ch { font-size: 10px; }
+  html.words-open .lnp-collapse-t { font-size: 15px; }
+  html.words-open #lnpControls { flex: 3 1 0; min-width: 320px; }
+  html.words-open .audio-controls { flex-wrap: nowrap; }
+  html.words-open .audio-progress-wrap { flex: 1 1 150px; min-width: 120px; margin: 0; }
+  html.words-open #lnpControls .progress-bar-track { margin: 6px 46px; }
+  html.words-open .lnp-note { flex: 1 0 100%; margin: 0 0 2px; font-size: 13px; }
+  html.words-open .lnp-note:empty { display: none; }
+  html.words-open .lnp-tools { top: 8px; right: calc(10px + env(safe-area-inset-right, 0px)); }
+  .lw-scroll { --lw-fade-b: 36px; padding: 16px calc(28px + env(safe-area-inset-right, 0px)) 0 calc(28px + env(safe-area-inset-left, 0px)); }
+  .lw-page { max-width: 40em; }
+  .lw-follow { bottom: 14px; }
+}
+@media (orientation: landscape) and (max-height: 499px) and (max-width: 739px) {
+  html.words-open .ap-skip { display: none; }   /* room for the seek bar; the ±30 s jumps stay */
+  html.words-open .lnp-collapse { flex: 0 1 140px; }
+}
+@media (max-width: 359px) { html.words-open .ap-skip { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html.words-open .listen-now-playing, .lw-follow.is-shown { animation: none; }
+  .lw-w { transition: none; }
+}
+
 /* keep the last day card scrollable clear of the floating player */
 #podcastCards { padding-bottom: 172px; }
 
@@ -3698,6 +3876,20 @@ html[data-mono="1"] .notes-editor { filter: grayscale(1); }
 html[data-mono="1"] .hl-w.hl-c1, html[data-mono="1"] .hl-w.hl-c2,
 html[data-mono="1"] .hl-w.hl-c3, html[data-mono="1"] .hl-w.hl-c4,
 html[data-mono="1"] .hl-w.hl-c5 { background-color: #DDDDDD; }
+/* The transcript: a black stage, white type; spoken words are underlined. */
+html[data-mono="1"] body { --stage: #000; --stage-ink: #FFF; --stage-dim: #FFF; --stage-accent: #FFF; --stage-btn: #FFF; --stage-btn-on: #000; }
+html[data-mono="1"].words-open .listen-now-playing { background: #000; color: #FFF; border-color: #FFF; }
+html[data-mono="1"].words-open .lnp-main { border-bottom-color: #FFF; }
+html[data-mono="1"] .lnp-collapse-ic { background: #000; box-shadow: inset 0 0 0 1.5px #FFF; }
+html[data-mono="1"] .lnp-collapse-ch { color: #FFF; }
+html[data-mono="1"].words-open .play-btn { background: #FFF; color: #000; }
+html[data-mono="1"].words-open .speed-toggle { background: #000; color: #FFF; box-shadow: inset 0 0 0 1.5px #FFF; }
+html[data-mono="1"].words-open #lnpControls .progress-bar-track { background: #000; box-shadow: 0 0 0 1.5px #FFF; }
+html[data-mono="1"].words-open #lnpControls .progress-bar-fill { background: #FFF; }
+html[data-mono="1"].words-open #lnpControls .progress-bar-fill::after { background: #FFF; border-color: #FFF; }
+html[data-mono="1"] .lw-w { opacity: 0.62; }
+html[data-mono="1"] .lw-p.is-cur .lw-w.is-on { opacity: 1; text-shadow: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+html[data-mono="1"] .lw-follow { background: #FFF; color: #000; box-shadow: none; }
 /* Literal paper tints normalise to the (white) surface. */
 html[data-mono="1"] .ins-card { background: var(--md-sys-color-surface); }
 html[data-mono="1"] .sp-plate { background: #FFFFFF; }
@@ -3748,7 +3940,9 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
      series here, before the hero markup is parsed, so the first paint is already
      the right theme. init() rewrites this attribute with the authoritative value. -->
 <script>(function(){try{document.body.dataset.series=localStorage.getItem('acts-series')||'moses';}catch(e){}})();</script>
-<svg class="fmark-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><symbol id="fmark" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="nonzero" d="M82.763 45.989C86.099 45.993 89.366 45.061 92.199 43.301C96.122 40.88 98.928 37.006 100 32.522L85.284 32.522C75.166 32.522 74.763 39.862 69.559 45.206C69.378 45.383 69.378 45.677 69.559 45.853C69.645 45.944 69.763 45.993 69.885 45.993L82.763 45.989Z M64.854 38.697C66.805 35.764 67.841 32.316 67.837 28.795L67.837 0.092C59.741 1.997 54.021 9.219 54.021 17.537L54.021 44.955C54.021 46.122 54.808 46.05 55.193 45.932C59.157 44.711 62.569 42.154 64.854 38.697Z M54.023 82.744C54.019 86.079 54.951 89.346 56.711 92.179C59.128 96.107 63.001 98.917 67.486 99.994L67.486 85.264C67.486 75.146 60.151 74.743 54.802 69.539C54.625 69.358 54.331 69.358 54.155 69.539C54.064 69.625 54.014 69.743 54.019 69.865L54.023 82.744Z M61.316 64.833C64.249 66.783 67.697 67.82 71.217 67.815L99.916 67.815C98.011 59.72 90.789 54 82.472 54.004L55.062 54.004C53.899 54.004 53.967 54.792 54.085 55.176C55.302 59.136 57.859 62.548 61.316 64.833Z M17.241 54.003C13.906 53.999 10.639 54.931 7.806 56.691C3.878 59.108 1.072 62.986 0 67.47L14.721 67.47C24.839 67.47 25.242 60.131 30.446 54.786C30.627 54.61 30.631 54.32 30.455 54.139C30.364 54.049 30.247 53.999 30.12 53.999L17.241 54.003Z M35.151 61.295C33.201 64.227 32.165 67.676 32.169 71.196L32.169 99.895C40.26 97.99 45.98 90.768 45.985 82.455L45.985 55.046C45.985 53.878 45.197 53.951 44.813 54.068C40.853 55.285 37.437 57.838 35.151 61.295Z M45.983 17.247C45.987 13.912 45.055 10.645 43.295 7.812C40.878 3.884 37 1.079 32.515 0.006L32.515 14.727C32.515 24.845 39.855 25.248 45.2 30.452C45.376 30.633 45.67 30.633 45.851 30.456C45.937 30.37 45.987 30.248 45.987 30.126L45.983 17.247Z M38.69 35.158C35.758 33.207 32.31 32.171 28.789 32.175L0.081 32.175C1.991 40.271 9.213 45.991 17.53 45.986L44.949 45.986C46.111 45.986 46.044 45.204 45.926 44.819C44.704 40.855 42.147 37.443 38.69 35.158Z"/></symbol><symbol id="vine" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M11.7 21 C11.5 17.4 11.7 13.4 12.2 9.8 C12.6 7.4 13.1 5.4 13.9 3.4"/><path fill="currentColor" d="M12.0 17.5 C9.4 18.3 6.9 17.2 5.9 14.5 C8.6 13.8 11.0 14.9 12.0 17.5 Z M12.4 13.9 C15.0 14.7 17.5 13.6 18.5 10.9 C15.8 10.2 13.4 11.3 12.4 13.9 Z M12.1 10.3 C9.7 10.9 7.4 9.9 6.5 7.4 C9.0 6.8 11.2 7.8 12.1 10.3 Z M12.8 7.0 C15.2 7.6 17.5 6.6 18.4 4.1 C15.9 3.5 13.7 4.5 12.8 7.0 Z"/></symbol></svg>
+<svg class="fmark-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><symbol id="fmark" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="nonzero" d="M82.763 45.989C86.099 45.993 89.366 45.061 92.199 43.301C96.122 40.88 98.928 37.006 100 32.522L85.284 32.522C75.166 32.522 74.763 39.862 69.559 45.206C69.378 45.383 69.378 45.677 69.559 45.853C69.645 45.944 69.763 45.993 69.885 45.993L82.763 45.989Z M64.854 38.697C66.805 35.764 67.841 32.316 67.837 28.795L67.837 0.092C59.741 1.997 54.021 9.219 54.021 17.537L54.021 44.955C54.021 46.122 54.808 46.05 55.193 45.932C59.157 44.711 62.569 42.154 64.854 38.697Z M54.023 82.744C54.019 86.079 54.951 89.346 56.711 92.179C59.128 96.107 63.001 98.917 67.486 99.994L67.486 85.264C67.486 75.146 60.151 74.743 54.802 69.539C54.625 69.358 54.331 69.358 54.155 69.539C54.064 69.625 54.014 69.743 54.019 69.865L54.023 82.744Z M61.316 64.833C64.249 66.783 67.697 67.82 71.217 67.815L99.916 67.815C98.011 59.72 90.789 54 82.472 54.004L55.062 54.004C53.899 54.004 53.967 54.792 54.085 55.176C55.302 59.136 57.859 62.548 61.316 64.833Z M17.241 54.003C13.906 53.999 10.639 54.931 7.806 56.691C3.878 59.108 1.072 62.986 0 67.47L14.721 67.47C24.839 67.47 25.242 60.131 30.446 54.786C30.627 54.61 30.631 54.32 30.455 54.139C30.364 54.049 30.247 53.999 30.12 53.999L17.241 54.003Z M35.151 61.295C33.201 64.227 32.165 67.676 32.169 71.196L32.169 99.895C40.26 97.99 45.98 90.768 45.985 82.455L45.985 55.046C45.985 53.878 45.197 53.951 44.813 54.068C40.853 55.285 37.437 57.838 35.151 61.295Z M45.983 17.247C45.987 13.912 45.055 10.645 43.295 7.812C40.878 3.884 37 1.079 32.515 0.006L32.515 14.727C32.515 24.845 39.855 25.248 45.2 30.452C45.376 30.633 45.67 30.633 45.851 30.456C45.937 30.37 45.987 30.248 45.987 30.126L45.983 17.247Z M38.69 35.158C35.758 33.207 32.31 32.171 28.789 32.175L0.081 32.175C1.991 40.271 9.213 45.991 17.53 45.986L44.949 45.986C46.111 45.986 46.044 45.204 45.926 44.819C44.704 40.855 42.147 37.443 38.69 35.158Z"/></symbol><symbol id="vine" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M11.7 21 C11.5 17.4 11.7 13.4 12.2 9.8 C12.6 7.4 13.1 5.4 13.9 3.4"/><path fill="currentColor" d="M12.0 17.5 C9.4 18.3 6.9 17.2 5.9 14.5 C8.6 13.8 11.0 14.9 12.0 17.5 Z M12.4 13.9 C15.0 14.7 17.5 13.6 18.5 10.9 C15.8 10.2 13.4 11.3 12.4 13.9 Z M12.1 10.3 C9.7 10.9 7.4 9.9 6.5 7.4 C9.0 6.8 11.2 7.8 12.1 10.3 Z M12.8 7.0 C15.2 7.6 17.5 6.6 18.4 4.1 C15.9 3.5 13.7 4.5 12.8 7.0 Z"/></symbol>  <defs><mask id="ico-words-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="13" r="1.9" stroke="none"/><path d="M8.3 13.2C8.1 10.8 9.1 9.2 11 8.5" fill="none"/><circle cx="14.7" cy="13" r="1.9" stroke="none"/><path d="M13 13.2C12.8 10.8 13.8 9.2 15.7 8.5" fill="none"/></g></mask></defs>
+  <symbol id="ico-words" viewBox="0 0 24 24"><path d="M8.26 18.89A8.6 8.6 0 1 0 4.71 15.34L3.4 20.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><g fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="13" r="1.85" stroke="none"/><path d="M8.3 13.2C8.1 10.8 9.1 9.2 11 8.5" fill="none"/><circle cx="14.7" cy="13" r="1.85" stroke="none"/><path d="M13 13.2C12.8 10.8 13.8 9.2 15.7 8.5" fill="none"/></g></symbol>
+  <symbol id="ico-words-on" viewBox="0 0 24 24"><path d="M8.26 18.89A8.6 8.6 0 1 0 4.71 15.34L3.4 20.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" mask="url(#ico-words-cut)"/></symbol></svg>
 
 <!-- Cinematic entry splash -->
 <div id="splash" class="splash" role="presentation" aria-hidden="true">
@@ -3972,6 +4166,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
       <span class="material-symbols-rounded speed-caret">expand_more</span>
     </button>
     <div class="speed-pop">
+      <button class="speed-opt ap-rate" data-rate="0.8" onclick="setRate(currentAudioId,0.8)">0.8&times;</button>
       <button class="speed-opt ap-rate active" data-rate="1" onclick="setRate(currentAudioId,1)">1&times;</button>
       <button class="speed-opt ap-rate" data-rate="1.2" onclick="setRate(currentAudioId,1.2)">1.2&times;</button>
       <button class="speed-opt ap-rate" data-rate="1.5" onclick="setRate(currentAudioId,1.5)">1.5&times;</button>
@@ -4087,31 +4282,42 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   <!-- PODCASTS -->
   <section id="section-podcasts" class="section">
     <div class="listen-now-playing idle" id="listenNowPlaying">
-      <div class="lnp-eyebrow"><span class="material-symbols-rounded">graphic_eq</span><span id="lnpEyebrowText">Now Playing</span></div>
-      <div class="lnp-title" id="lnpTitle">Tap a tour or podcast to play</div>
-      <div id="lnpControls" data-track-id="">
-  <div class="audio-controls">
-    <button class="ap-jump" onclick="jumpAudio(currentAudioId,-30)" aria-label="Back 30 seconds"><span class="material-symbols-rounded">replay_30</span></button>
-    <button class="play-btn" onclick="togglePlay(currentAudioId)" aria-label="Play or pause"><span class="material-symbols-rounded ap-icon">play_arrow</span></button>
-    <button class="ap-jump" onclick="jumpAudio(currentAudioId,30)" aria-label="Forward 30 seconds"><span class="material-symbols-rounded">forward_30</span></button>
-    <div class="audio-progress-wrap">
-      <div class="progress-bar-track" onpointerdown="startSeekDrag(event,currentAudioId)"><div class="progress-bar-fill ap-fill"></div></div>
-      <div class="time-display"><span class="ap-elapsed">0:00</span><span class="ap-duration">&mdash;</span></div>
-    </div>
-  </div>
-  <div class="speed-menu">
-    <button class="speed-toggle" onclick="toggleSpeedMenu(this)" aria-label="Playback speed" title="Playback speed">
-      <span class="speed-cur">1&times;</span>
-      <span class="material-symbols-rounded speed-caret">expand_more</span>
-    </button>
-    <div class="speed-pop">
-      <button class="speed-opt ap-rate active" data-rate="1" onclick="setRate(currentAudioId,1)">1&times;</button>
-      <button class="speed-opt ap-rate" data-rate="1.2" onclick="setRate(currentAudioId,1.2)">1.2&times;</button>
-      <button class="speed-opt ap-rate" data-rate="1.5" onclick="setRate(currentAudioId,1.5)">1.5&times;</button>
-      <button class="speed-opt ap-rate" data-rate="2" onclick="setRate(currentAudioId,2)">2&times;</button>
-    </div>
-  </div>
-</div>
+      <div class="lnp-main">
+        <button class="lnp-collapse" id="lnpCollapse" type="button" onclick="closeWords()" aria-label="Back to the player" title="Back to the player"><span class="lnp-collapse-ic" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">keyboard_arrow_down</span></span><span class="lnp-collapse-txt"><span class="lnp-collapse-ch" id="lnpCollapseCh"></span><span class="lnp-collapse-t" id="lnpCollapseT"></span></span></button>
+        <div class="lnp-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">graphic_eq</span><span id="lnpEyebrowText">Sermon Notes</span></div>
+        <div class="lnp-title" id="lnpTitle">Tap an episode to play</div>
+        <div id="lnpControls" data-track-id="">
+          <div class="audio-controls">
+            <button class="ap-skip" id="lnpPrev" type="button" onclick="skipEpisode(-1)" aria-label="Previous episode" disabled><span class="material-symbols-rounded" aria-hidden="true">skip_previous</span></button>
+            <button class="ap-jump" type="button" onclick="jumpAudio(currentAudioId,-30)" aria-label="Back 30 seconds"><span class="material-symbols-rounded" aria-hidden="true">replay_30</span></button>
+            <button class="play-btn" type="button" onclick="togglePlay(currentAudioId)" aria-label="Play or pause"><span class="material-symbols-rounded ap-icon" aria-hidden="true">play_arrow</span></button>
+            <button class="ap-jump" type="button" onclick="jumpAudio(currentAudioId,30)" aria-label="Forward 30 seconds"><span class="material-symbols-rounded" aria-hidden="true">forward_30</span></button>
+            <button class="ap-skip" id="lnpNext" type="button" onclick="skipEpisode(1)" aria-label="Next episode" disabled><span class="material-symbols-rounded" aria-hidden="true">skip_next</span></button>
+            <div class="audio-progress-wrap">
+              <div class="progress-bar-track" onpointerdown="startSeekDrag(event,currentAudioId)"><div class="progress-bar-fill ap-fill"></div></div>
+              <div class="time-display"><span class="ap-elapsed">0:00</span><span class="ap-duration">&mdash;</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="lnp-note" id="lnpNote" role="status"></p>
+      </div>
+      <div class="lnp-tools" id="lnpTools" data-track-id="">
+        <button class="lnp-words-btn" id="lnpWordsBtn" type="button" onclick="toggleWords()" aria-pressed="false" aria-controls="lnpWords" aria-label="Show the transcript" title="Show the transcript"><svg class="lnp-words-icon wi-off" aria-hidden="true" focusable="false"><use href="#ico-words"/></svg><svg class="lnp-words-icon wi-on" aria-hidden="true" focusable="false"><use href="#ico-words-on"/></svg></button>
+        <div class="speed-menu">
+          <button class="speed-toggle" type="button" onclick="toggleSpeedMenu(this)" aria-label="Playback speed" title="Playback speed"><span class="speed-cur">1&times;</span><span class="material-symbols-rounded speed-caret" aria-hidden="true">expand_more</span></button>
+          <div class="speed-pop">
+            <button class="speed-opt ap-rate" data-rate="0.8" onclick="setRate(currentAudioId,0.8)">0.8&times;</button>
+            <button class="speed-opt ap-rate active" data-rate="1" onclick="setRate(currentAudioId,1)">1&times;</button>
+            <button class="speed-opt ap-rate" data-rate="1.2" onclick="setRate(currentAudioId,1.2)">1.2&times;</button>
+            <button class="speed-opt ap-rate" data-rate="1.5" onclick="setRate(currentAudioId,1.5)">1.5&times;</button>
+            <button class="speed-opt ap-rate" data-rate="2" onclick="setRate(currentAudioId,2)">2&times;</button>
+          </div>
+        </div>
+      </div>
+      <div class="lnp-words" id="lnpWords" role="region" aria-label="Transcript of this episode">
+        <div class="lw-scroll" id="lwScroll" tabindex="0"><div class="lw-page" id="lwPage"></div></div>
+        <button class="lw-follow" id="lwFollow" type="button" onclick="wordsFollow()"><span class="material-symbols-rounded" aria-hidden="true">arrow_downward</span><span>Follow along</span></button>
+      </div>
     </div>
     <div id="podcastCards"></div>
   </section>
@@ -4845,7 +5051,9 @@ let audioMeta = {
   'tour-museum':    { title: 'National Archaeological Museum', type: 'Audio Tour' },
   'tour-ephesus':   { title: 'Ancient Ephesus', type: 'Audio Tour' }
 }; // id -> { title, type } for the now-playing surfaces
-const trackRates = {}; // per-track playback rate (default 1x)
+let listenRate = (function () {   // one playback speed for every episode, remembered on this device
+  try { const r = parseFloat(localStorage.getItem('acts-listen-rate')); return [0.8, 1, 1.2, 1.5, 2].includes(r) ? r : 1; } catch (e) { return 1; }
+})();
 let currentAudioId = null;
 let nowPlayingTimer = null;
 const NOW_PLAYING_TIMEOUT_MS = 30 * 60 * 1000; // keep header controls 30 min after pause
@@ -5423,7 +5631,7 @@ function audioControlsMarkup(id) {
     </div>`;
 }
 
-function getRate(id) { return trackRates[id] || 1; }
+function getRate() { return listenRate; }
 
 // Every DOM view bound to a track id (inline players + header popover + persistent player)
 function trackViews(id) {
@@ -5435,8 +5643,10 @@ function trackViews(id) {
 function renderTrack(id) {
   const audio = audioPlayers[id];
   const playing = audio && !audio.paused && !audio.ended;
-  const dur = (audio && isFinite(audio.duration)) ? audio.duration : 0;
-  const cur = audio ? audio.currentTime : 0;
+  const ready = audio && audio._ready;                 // until then, show the saved spot
+  const saved = ready ? null : loadAudioProgress()[id];
+  const dur = (audio && isFinite(audio.duration)) ? audio.duration : ((saved && saved.d) || 0);
+  const cur = ready ? audio.currentTime : getAudioPos(id);
   const pct = dur ? (cur / dur) * 100 : 0;
   const rate = getRate(id);
   trackViews(id).forEach(view => {
@@ -5515,23 +5725,45 @@ function initAudioPlayer(id, src) {
   let _restored = false, _lastSave = 0;
   audio.addEventListener('timeupdate', () => {
     renderTrack(id);
+    if (id === currentAudioId) updateLockScreenPosition(audio);
     const now = Date.now();
     if (now - _lastSave > 4000) { _lastSave = now; saveAudioPos(id, audio.currentTime); }  // persist ~every 4s
   });
   audio.addEventListener('loadedmetadata', () => {
-    if (!_restored) {                                   // resume from the saved spot, once per load
+    if (!_restored) {                                   // resume from the saved spot (or a tapped word), once per load
       _restored = true;
-      const pos = getAudioPos(id);
+      audio._ready = true;
+      const pos = audio._seekTo != null ? audio._seekTo : getAudioPos(id);
       if (pos > 0 && isFinite(audio.duration) && pos < audio.duration - 2) {
-        try { audio.currentTime = pos; } catch (e) {}
+        seekAudioTo(audio, pos);
       }
     }
     renderTrack(id);
   });
-  audio.addEventListener('play', () => { setCurrentAudio(id); renderTrack(id); updateTrackButtons(); });
-  audio.addEventListener('pause', () => { renderTrack(id); saveAudioPos(id, audio.currentTime); updateTrackButtons(); if (id === currentAudioId) startNowPlayingTimeout(); });
+  audio.addEventListener('play', () => { if (!seekAudioTo.timer) listenNote(''); setCurrentAudio(id); renderTrack(id); updateTrackButtons(); setLockScreenState('playing'); wordsOnPlay(); });
+  audio.addEventListener('seeked', () => { if (id === currentAudioId) wordsOnSeek(); });
+  audio.addEventListener('pause', () => { renderTrack(id); saveAudioPos(id, audio.currentTime); updateTrackButtons(); if (id === currentAudioId) { startNowPlayingTimeout(); setLockScreenState('paused'); } });
   audio.addEventListener('ended', () => { renderTrack(id); clearAudioPos(id); updateTrackButtons(); if (id === currentAudioId) startNowPlayingTimeout(); });
-  audio.addEventListener('error', () => renderTrack(id));
+  audio.addEventListener('error', () => {
+    delete audioPlayers[id];                            // so the next tap starts a fresh request
+    renderTrack(id); updateTrackButtons();
+    if (id === currentAudioId || !currentAudioId) listenNote('This episode didn\u2019t load. Check your connection, then tap play again.');
+  });
+}
+
+/* Move to a time. The church's audio host ignores the open-ended range requests
+   Chrome sends, so there every seek would restart the episode at 0:00; say so
+   and keep the listener's place instead. Safari (every iPhone) seeks normally. */
+function seekAudioTo(audio, t) {
+  const s = audio.seekable;
+  if (audio.readyState >= 1 && !(s.length && s.end(s.length - 1) > 1)) {
+    listenNote('This browser can\u2019t skip around in this podcast. Safari can.');
+    clearTimeout(seekAudioTo.timer);
+    seekAudioTo.timer = setTimeout(() => { seekAudioTo.timer = 0; listenNote(''); }, 6000);
+    return false;
+  }
+  try { audio.currentTime = t; } catch (e) { return false; }
+  return true;
 }
 
 function togglePlay(id) {
@@ -5556,7 +5788,7 @@ function jumpAudio(id, delta) {
   if (!audio) return;
   const target = audio.currentTime + delta;
   const max = isFinite(audio.duration) ? audio.duration : target;
-  audio.currentTime = Math.max(0, Math.min(max, target));
+  if (!seekAudioTo(audio, Math.max(0, Math.min(max, target)))) return;
   saveAudioPos(id, audio.currentTime);
   renderTrack(id);
   updateTrackButtons();
@@ -5564,9 +5796,9 @@ function jumpAudio(id, delta) {
 
 function setRate(id, rate) {
   if (!id) return;
-  trackRates[id] = rate;
-  const audio = audioPlayers[id];
-  if (audio) audio.playbackRate = rate;
+  listenRate = rate;
+  try { localStorage.setItem('acts-listen-rate', String(rate)); } catch (e) {}
+  Object.values(audioPlayers).forEach(a => { a.playbackRate = rate; });
   renderTrack(id);
   document.querySelectorAll('.speed-menu.open').forEach(m => m.classList.remove('open'));
 }
@@ -5593,7 +5825,7 @@ function startSeekDrag(e, id) {
   const apply = (clientX) => {
     const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     if (!isFinite(pct)) return;
-    audio.currentTime = pct * audio.duration;
+    seekAudioTo(audio, pct * audio.duration);
     renderTrack(id);
   };
   apply(e.clientX);
@@ -5616,7 +5848,7 @@ function seekAudio(e, id) {
   if (!audio || !audio.duration) return;
   const rect = e.currentTarget.getBoundingClientRect();
   const pct = (e.clientX - rect.left) / rect.width;
-  audio.currentTime = Math.max(0, Math.min(1, pct)) * audio.duration;
+  if (!seekAudioTo(audio, Math.max(0, Math.min(1, pct)) * audio.duration)) return;
   saveAudioPos(id, audio.currentTime);
   renderTrack(id);
   updateTrackButtons();
@@ -5624,19 +5856,77 @@ function seekAudio(e, id) {
 
 /* ── Now-playing surfaces: header button/popover + persistent Listen player ── */
 function setCurrentAudio(id) {
-  currentAudioId = id;
+  cueAudio(id);
   clearNowPlayingTimeout();
+  const btn = document.getElementById('nowPlayingBtn'); if (btn) btn.classList.add('visible', 'playing');
+}
+
+// Put an episode in the player without playing it (nothing is downloaded until play).
+function cueAudio(id) {
+  const changed = currentAudioId !== id;
+  currentAudioId = id;
   const meta = audioMeta[id] || {};
   const npc = document.getElementById('npControls');  if (npc) npc.setAttribute('data-track-id', id);
   const lnpc = document.getElementById('lnpControls'); if (lnpc) lnpc.setAttribute('data-track-id', id);
   const npTitle = document.getElementById('npTitle');  if (npTitle) npTitle.textContent = meta.title || 'Now playing';
   const npEye = document.getElementById('npEyebrow');  if (npEye) npEye.textContent = meta.type || 'Audio';
   const lnpTitle = document.getElementById('lnpTitle'); if (lnpTitle) lnpTitle.textContent = meta.title || 'Now playing';
-  const lnpEye = document.getElementById('lnpEyebrowText'); if (lnpEye) lnpEye.textContent = 'Now Playing' + (meta.type ? ' \u00b7 ' + meta.type : '');
-  const lnp = document.getElementById('listenNowPlaying'); if (lnp) lnp.classList.remove('idle');
-  const btn = document.getElementById('nowPlayingBtn'); if (btn) btn.classList.add('visible', 'playing');
+  const lnpt = document.getElementById('lnpTools'); if (lnpt) lnpt.setAttribute('data-track-id', id);
+  const lnpEye = document.getElementById('lnpEyebrowText'); if (lnpEye) lnpEye.textContent = [meta.type, meta.week ? 'Week ' + meta.week : ''].filter(Boolean).join(' \u00b7 ');
+  const lnp = document.getElementById('listenNowPlaying'); if (lnp) lnp.classList.remove('idle', 'no-episodes');
   document.querySelectorAll('.listen-track-btn').forEach(b => b.classList.toggle('is-current', b.getAttribute('data-track-id') === id));
   renderTrack(id);
+  if (!changed) return;
+  try { localStorage.setItem('acts-listen-last', id); } catch (e) {}
+  const prev = document.getElementById('lnpPrev'), next = document.getElementById('lnpNext');
+  if (prev) prev.disabled = !neighbourEpisode(id, -1);
+  if (next) next.disabled = !neighbourEpisode(id, 1);
+  updateLockScreen(id);
+  wordsChapter(id);
+}
+
+function listenNote(msg) {
+  const p = document.getElementById('listenNowPlaying'), n = document.getElementById('lnpNote');
+  if (n) n.textContent = msg || '';
+  if (p) p.classList.toggle('has-error', !!msg);
+}
+
+/* Previous / next episode: the nearest week of the same series that has one. */
+function neighbourEpisode(id, dir) {
+  const at = String(id || '').match(/^(sn-(?:.*-)?)(\d+)$/);
+  if (!at) return null;
+  const weeks = Object.keys(podcastSrcs).filter(k => k.startsWith(at[1]) && /^\d+$/.test(k.slice(at[1].length)))
+    .map(k => +k.slice(at[1].length)).sort((a, b) => a - b);
+  const n = weeks[weeks.indexOf(+at[2]) + dir];
+  return n == null ? null : at[1] + n;
+}
+function skipEpisode(dir) {
+  const id = neighbourEpisode(currentAudioId, dir);
+  if (id) togglePlay(id);
+}
+
+/* Lock screen and headset controls (Media Session). */
+function setLockScreenState(state) { try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = state; } catch (e) {} }
+function updateLockScreenPosition(a) {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !isFinite(a.duration) || a.duration <= 0) return;
+  try { navigator.mediaSession.setPositionState({ duration: a.duration, playbackRate: a.playbackRate, position: Math.min(a.currentTime, a.duration) }); } catch (e) {}
+}
+function updateLockScreen(id) {
+  if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  const m = audioMeta[id] || {}, ms = navigator.mediaSession;
+  const on = (action, fn) => { try { ms.setActionHandler(action, fn); } catch (e) {} };
+  try {
+    ms.metadata = new MediaMetadata({
+      title: m.title || 'Sermon Notes', artist: 'Sermon Notes', album: m.ref || '',
+      artwork: [{ src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }]
+    });
+  } catch (e) {}
+  const playing = () => { const a = audioPlayers[currentAudioId]; return !!(a && !a.paused); };
+  on('play', () => { if (!playing()) togglePlay(currentAudioId); });
+  on('pause', () => { if (playing()) togglePlay(currentAudioId); });
+  on('seekbackward', () => jumpAudio(currentAudioId, -30));
+  on('seekforward', () => jumpAudio(currentAudioId, 30));
+  on('seekto', d => { const a = audioPlayers[currentAudioId]; if (a && d && typeof d.seekTime === 'number') { seekAudioTo(a, d.seekTime); renderTrack(currentAudioId); } });
 }
 
 function clearNowPlayingTimeout() {
@@ -11111,6 +11401,7 @@ function adjustTextZoom(dir) {
   try { localStorage.setItem('acts-text-zoom', String(textZoom)); } catch (e) {}
   applyTextZoom();
   if (typeof fitCardTitles === 'function') requestAnimationFrame(fitCardTitles);
+  if (typeof _w !== 'undefined' && _w.open) { _w.lineKey = ''; wordsScroll(true); }   // the transcript uses it too
 }
 applyTextZoom();
 let scriptFontScale = parseFloat(localStorage.getItem('acts_scriptFontScale_v2') || '2');
@@ -15293,6 +15584,275 @@ function snTrackId(n) {
     ? 'sn-' + activeSeries + '-' + n : 'sn-' + n;
 }
 
+/* ── LISTEN: the read-along transcript (SW v97) ────────────────────────────────
+   Ported from the Harry Potter app. LISTEN_WORDS names the episodes that have a
+   transcript in assets/words/<id>.json: {v, d, p:[paragraph text], t:[each word's
+   start in centiseconds, delta-coded]}, fetched when first opened. While the
+   audio plays, a frame loop lights each word as it is spoken; the page glides
+   once per section, stops following if the reader scrolls, and resumes on play,
+   seek or "Follow along". tools/transcripts.py --splice writes the list below. */
+/* @words-data */
+var LISTEN_WORDS = ["023ba1a4","08ba8533","0ac24fa4","0df7e3e5","155b41dc","1f0bde56","22ea9a60","25bbf639","26f97810","274f22d6","2e20cbde","2e9a07e2","317783ff","36e2dab9","3a38908a","3b783e05","3e22a2c1","4805ffd5","4c581363","4e3d3bec","50d3f33d","52aad6e7","56431e95","6591d550","681b2465","68941c45","6c045829","6fdb5bbd","723456ba","78e35665","7996e973","7dae3673","7e81a534","80ff5c49","814462b8","84efdf78","86df5fbd","88001412","8c56481f","8e14c4b2","900eec66","951052ba","9779baff","983f20cf","9988c296","998937de","9ebd7688","ad284ec6","b14003e0","b1ab0362","b6eed266","ba71635e","bd214924","c5ff67da","c8549170","ca6fa7ee","cd8c23ed","cef803b3","d64ed9b4","d74f986e","df6e6212","e3020e77","ea46480b","ea52ae75","ebef7fc8","eccf81d9","ef192cc1","f2be295d","f3e10fdb","fa6fd707","fd1d0f4c","fd283e8e"];
+/* @/words-data */
+var WORDS_LEAD = 0.06;                 // light a word a touch early: its colour eases in over 0.2 s
+var _wordsCache = {};                  // base name → parsed JSON
+var _w = {
+  open: false, keep: false, series: null, base: null, spans: null, paras: null, paraOf: null, starts: null,
+  lit: -1, cur: -1, follow: true, lineKey: '', raf: 0, tween: 0, lastAuto: 0, pageY: 0, arrow: ''
+};
+
+function audioIsPlaying(a) { return !!(a && !a.paused && !a.ended && !a.error); }
+function closeSpeedMenus() { document.querySelectorAll('.speed-menu.open').forEach(function (m) { m.classList.remove('open'); }); }
+// An episode's transcript is named by the first 8 characters of its MP3's file name.
+function wordsBase(id) {
+  var m = String((id && podcastSrcs[id]) || '').match(/\/podcast-audio\/([0-9a-f]{8})[^\/]*\.mp3$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+function hasWords(id) { var b = wordsBase(id); return !!b && LISTEN_WORDS.indexOf(b) !== -1; }
+function wordsAreOpen() { return _w.open; }
+function wordsReduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+function syncWordsButton() {
+  var p = document.getElementById('listenNowPlaying'), b = document.getElementById('lnpWordsBtn');
+  if (p) p.classList.toggle('has-words', hasWords(currentAudioId));
+  var m = audioMeta[currentAudioId], ch = document.getElementById('lnpCollapseCh'), ct = document.getElementById('lnpCollapseT');
+  if (m && ch && ct) { ch.textContent = m.week ? 'Week ' + m.week : (m.type || ''); ct.textContent = m.title; }
+  if (b) {
+    var label = _w.open ? 'Hide the transcript' : 'Show the transcript';
+    b.setAttribute('aria-pressed', _w.open ? 'true' : 'false');
+    b.setAttribute('aria-label', label); b.title = label;
+  }
+}
+function toggleWords() { if (_w.open) closeWords(); else openWords(); }
+function openWords() {
+  if (_w.open || !currentAudioId) return;
+  _w.open = true; _w.keep = false; _w.follow = true; _w.lineKey = '';
+  _w.pageY = window.pageYOffset || 0;
+  closeSpeedMenus();
+  document.documentElement.classList.add('words-open');
+  window.scrollTo(0, 0);
+  syncWordsButton(); wordsFollowPill();
+  wordsLoad(currentAudioId);
+  if (audioIsPlaying(audioPlayers[currentAudioId])) wordsLoop();
+}
+function closeWords(keep) {
+  if (!_w.open) return;
+  var panel = document.getElementById('lnpWords');
+  var hadFocus = !!(panel && panel.contains(document.activeElement)) || document.activeElement === document.getElementById('lnpCollapse');
+  _w.open = false; _w.keep = !!keep;
+  wordsStop(); wordsTweenStop();
+  closeSpeedMenus();
+  document.documentElement.classList.remove('words-open');
+  syncWordsButton(); wordsFollowPill();
+  if (!keep) window.scrollTo(0, _w.pageY || 0);
+  if (hadFocus) { var b = document.getElementById('lnpWordsBtn'); if (b) b.focus(); }
+}
+// setCurrentAudio → here: the button follows the chapter; an open stage turns to the new chapter
+function wordsChapter(id) {
+  syncWordsButton();
+  if (_w.open) { _w.follow = true; wordsFollowPill(); wordsLoad(id); }
+}
+
+function wordsHead(m) {
+  if (!m) return '';
+  return '<header class="lw-head"><div class="lw-eyebrow">' + esc([m.week ? 'Week ' + m.week : '', m.ref].filter(Boolean).join(' \u00b7 ')) + '</div>' +
+    '<h3 class="lw-title">' + esc(m.title) + '</h3>' +
+    '<p class="lw-auto">Transcribed automatically, so some words may be wrong. Tap any word to listen from there.</p></header>';
+}
+function wordsLoad(id) {
+  var page = document.getElementById('lwPage'); if (!page) return;
+  var base = wordsBase(id), m = audioMeta[id];
+  if (base && base === _w.base && _w.spans) { _w.lineKey = ''; wordsSync(true); return; }
+  _w.base = base; _w.spans = null; _w.paras = null; _w.lit = -1; _w.cur = -1; _w.lineKey = '';
+  var sc = document.getElementById('lwScroll'); if (sc) { wordsTweenStop(); wordsSetScroll(sc, 0); }
+  if (!hasWords(id)) {
+    page.innerHTML = wordsHead(m) + '<p class="lw-msg">There’s no transcript for this episode yet. You can keep listening.</p>';
+    return;
+  }
+  if (_wordsCache[base]) { wordsRender(_wordsCache[base], m); return; }
+  page.innerHTML = wordsHead(m) + '<p class="lw-msg">Loading the transcript…</p>';
+  fetch('assets/words/' + base + '.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) {
+    _wordsCache[base] = d;
+    if (_w.base === base && !_w.spans) wordsRender(d, audioMeta[currentAudioId]);
+  }).catch(function () {
+    if (_w.base !== base || _w.spans) return;
+    _w.base = null;                                  // so "try again" refetches
+    page.innerHTML = wordsHead(m) + '<p class="lw-msg">The transcript didn’t load. Check your connection, then <button class="lw-retry" type="button" onclick="wordsLoad(currentAudioId)">try again</button>.</p>';
+  });
+}
+function wordsRender(d, m) {
+  var page = document.getElementById('lwPage'); if (!page || !d || !d.p || !d.t) return;
+  var n = d.t.length, starts = new Float64Array(n), paraOf = new Int32Array(n), acc = 0, k = 0, i;
+  for (i = 0; i < n; i++) { acc += d.t[i]; starts[i] = acc / 100; }
+  var out = [wordsHead(m)];
+  d.p.forEach(function (p, pi) {
+    var ws = p.split(' ');
+    var html = '<p class="lw-p' + (pi === 0 ? ' lw-p--first' : '') + '">';
+    for (var j = 0; j < ws.length; j++) {
+      if (k < n) paraOf[k] = pi;
+      k++;
+      html += '<span class="lw-w">' + esc(ws[j]) + '</span>' + (j < ws.length - 1 ? ' ' : '');
+    }
+    out.push(html + '</p>');
+  });
+  out.push('<div class="lw-end" aria-hidden="true"><svg focusable="false"><use href="#fmark"/></svg><span class="lw-end-label">End of episode</span></div>');
+  if (k !== n && window.console) console.warn('[words] ' + k + ' words but ' + n + ' times');
+  page.innerHTML = out.join('');
+  _w.spans = page.getElementsByClassName('lw-w');
+  _w.paras = page.getElementsByClassName('lw-p');
+  _w.starts = k < n ? starts.subarray(0, k) : starts;
+  _w.paraOf = paraOf; _w.lit = -1; _w.cur = -1; _w.lineKey = '';
+  wordsSync(true);
+}
+
+// Where the voice is: the live element once it has restored its spot, else the saved spot ("Continue").
+function wordsTime() {
+  var a = audioPlayers[currentAudioId];
+  return (a && a._ready) ? a.currentTime : getAudioPos(currentAudioId);
+}
+function wordIndexAt(t) {
+  var s = _w.starts, lo = 0, hi = s.length - 1, ans = -1;
+  while (lo <= hi) { var mid = (lo + hi) >> 1; if (s[mid] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  return ans;
+}
+function wordsSync(jump) {
+  if (!_w.open || !_w.spans || _w.base !== wordsBase(currentAudioId)) return;
+  var spans = _w.spans, i = Math.min(wordIndexAt(wordsTime() + WORDS_LEAD), spans.length - 1), j;
+  if (i > _w.lit) for (j = _w.lit + 1; j <= i; j++) spans[j].classList.add('is-on');
+  else if (i < _w.lit) for (j = _w.lit; j > i; j--) spans[j].classList.remove('is-on');
+  _w.lit = i;
+  var p = i >= 0 ? _w.paraOf[i] : -1;
+  if (p !== _w.cur) {
+    if (_w.cur >= 0 && _w.paras[_w.cur]) _w.paras[_w.cur].classList.remove('is-cur');
+    if (p >= 0 && _w.paras[p]) _w.paras[p].classList.add('is-cur');
+    _w.cur = p;
+  }
+  if (_w.follow) wordsScroll(jump); else wordsFollowPill();
+}
+
+/* ── keeping the voice in view ── */
+function wordsAnchor() { return (_w.spans && _w.spans.length) ? _w.spans[Math.max(0, _w.lit)] : null; }
+// The page holds still while a section (paragraph) is read and only moves when the next one begins:
+// then that section glides to the middle of the clear part of the stage, with the one before above it
+// and the one after below. A section taller than the stage (rare: large text, a narrow phone) shows its
+// top first and turns a page at a time as the voice nears the bottom.
+var WORDS_FADE_T = 26, WORDS_FADE_B = 64;        // the .lw-scroll mask's top / bottom fades
+function wordsScroll(jump) {
+  var sc = document.getElementById('lwScroll'); if (!sc || !_w.paras) return;
+  var fb = parseFloat(getComputedStyle(sc).getPropertyValue('--lw-fade-b')) || WORDS_FADE_B;   // 36 on a phone on its side
+  var H = sc.clientHeight, view = H - WORDS_FADE_T - fb, p = _w.cur, target, key;
+  if (p < 0 || !_w.paras[p]) { target = 0; key = 'top'; }
+  else {
+    var para = _w.paras[p], top = para.offsetTop, h = para.offsetHeight;   // .lw-scroll is the offsetParent
+    if (h <= view - 40) {
+      target = Math.round(top + h / 2 - (WORDS_FADE_T + view / 2)); key = 'p' + p;
+    } else {
+      var el = wordsAnchor(), wt = el ? el.offsetTop : top, step = Math.max(120, view - 80);
+      target = top - WORDS_FADE_T - 12;
+      while (wt + 48 > target + WORDS_FADE_T + view) target += step;
+      key = 'p' + p + ':' + target;
+    }
+  }
+  target = Math.max(0, Math.min(Math.round(target), sc.scrollHeight - H));
+  if (!jump && key === _w.lineKey) return;       // same section: the page stays where it is
+  _w.lineKey = key;
+  if (jump || wordsReduced()) { wordsTweenStop(); wordsSetScroll(sc, target); }
+  else wordsTween(sc, target);
+}
+function wordsSetScroll(sc, y) { _w.lastAuto = Date.now(); sc.scrollTop = y; }
+function wordsTween(sc, to) {
+  wordsTweenStop();
+  var from = sc.scrollTop, dist = to - from; if (Math.abs(dist) < 2) return;
+  var t0 = 0, dur = Math.min(950, 520 + Math.abs(dist) * 0.35);   // one calm glide per section
+  var step = function (now) {
+    if (!t0) t0 = now;
+    var p = Math.min(1, (now - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    wordsSetScroll(sc, from + dist * e);
+    _w.tween = p < 1 ? requestAnimationFrame(step) : 0;
+  };
+  _w.tween = requestAnimationFrame(step);
+}
+function wordsTweenStop() { if (_w.tween) cancelAnimationFrame(_w.tween); _w.tween = 0; }
+function wordsUnfollow() {
+  if (!_w.open || !_w.follow) return;
+  _w.follow = false; wordsTweenStop(); wordsFollowPill();
+}
+function wordsFollow() {
+  _w.follow = true; _w.lineKey = ''; wordsFollowPill(); wordsScroll(false);
+}
+function wordsFollowPill() {
+  var pill = document.getElementById('lwFollow'); if (!pill) return;
+  var show = _w.open && !_w.follow && !!_w.spans;
+  if (show) {                                    // point the arrow at the voice
+    var sc = document.getElementById('lwScroll'), el = wordsAnchor();
+    var arrow = (sc && el && el.offsetTop < sc.scrollTop) ? 'arrow_upward' : 'arrow_downward';
+    if (arrow !== _w.arrow) { var ic = pill.querySelector('.material-symbols-rounded'); if (ic) ic.textContent = arrow; _w.arrow = arrow; }
+  }
+  if (pill.classList.contains('is-shown') !== show) pill.classList.toggle('is-shown', show);
+}
+
+/* ── the clock: a rAF loop while the audio plays with the stage open ── */
+function wordsLoop() {
+  if (_w.raf || !_w.open) return;
+  var tick = function () {
+    _w.raf = 0;
+    wordsSync(false);
+    if (_w.open && audioIsPlaying(audioPlayers[currentAudioId])) _w.raf = requestAnimationFrame(tick);
+  };
+  _w.raf = requestAnimationFrame(tick);
+}
+function wordsStop() { if (_w.raf) cancelAnimationFrame(_w.raf); _w.raf = 0; }
+function wordsOnPlay() { if (!_w.open) return; _w.follow = true; _w.lineKey = ''; wordsFollowPill(); wordsLoop(); }
+function wordsOnSeek() { if (!_w.open) return; _w.follow = true; _w.lineKey = ''; wordsFollowPill(); wordsSync(false); }
+
+// Tap a word: listen from there.
+function wordsTap(e) {
+  var el = e.target && e.target.closest ? e.target.closest('.lw-w') : null;
+  if (!el || !_w.spans) return;
+  var i = Array.prototype.indexOf.call(_w.spans, el); if (i < 0 || i >= _w.starts.length) return;
+  var id = currentAudioId, t = Math.max(0, _w.starts[i] - 0.05), a = audioPlayers[id];
+  _w.follow = true; _w.lineKey = ''; wordsFollowPill();
+  if (!a) { initAudioPlayer(id, podcastSrcs[id]); a = audioPlayers[id]; }
+  if (a._ready) { seekAudioTo(a, t); wordsSync(false); }
+  else a._seekTo = t;                            // not loaded yet: it starts here once it can seek
+  if (!audioIsPlaying(a)) togglePlay(id);
+}
+
+function initWords() {
+  var sc = document.getElementById('lwScroll'), page = document.getElementById('lwPage');
+  if (!sc || !page) return;
+  page.addEventListener('click', wordsTap);
+  sc.addEventListener('scroll', function () { if (Date.now() - _w.lastAuto > 200 && Date.now() - (_w.lastResize || 0) > 700) wordsUnfollow(); }, { passive: true });
+  sc.addEventListener('wheel', wordsUnfollow, { passive: true });
+  sc.addEventListener('touchmove', wordsUnfollow, { passive: true });
+  // Leaving the tab (by any route) closes the stage; coming back reopens it.
+  var sec = document.getElementById('section-podcasts');
+  new MutationObserver(function () {
+    var on = sec.classList.contains('active');
+    if (!on && _w.open) closeWords(true);
+    else if (on && _w.keep && !_w.open) openWords();
+  }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !_w.open || document.querySelector('.guide-overlay.open')) return;
+    if (document.querySelector('.speed-menu.open')) closeSpeedMenus(); else closeWords();
+  });
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    if (!_w.open) return;
+    _w.lastResize = Date.now();
+    clearTimeout(rt);
+    rt = setTimeout(function () { _w.lineKey = ''; if (_w.follow) wordsScroll(true); else wordsFollowPill(); }, 150);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && _w.open) { _w.lineKey = ''; wordsSync(true); }
+  });
+  syncWordsButton();
+}
+
+
 function snWeekRow(n) {
   const w = weekOf(n);
   const ep = (typeof SERMON_NOTES !== 'undefined') ? SERMON_NOTES[n] : null;
@@ -15311,9 +15871,9 @@ function snWeekRow(n) {
 
   const id = snTrackId(n);
   podcastSrcs[id] = ep.url;
-  audioMeta[id] = { title: ep.title, type: 'Sermon Notes' };
+  audioMeta[id] = { title: ep.title, type: 'Sermon Notes', week: n, ref: ep.ref || ref };
 
-  const meta = [snDuration(ep.secs), snDate(ep.date)].filter(Boolean).join('  ·  ');
+  const meta = [snDuration(ep.secs), snDate(ep.date), hasWords(id) ? 'Transcript' : ''].filter(Boolean).join('  ·  ');
   // `approx` = the episode's verse range differs slightly from the journal's.
   const note = ep.approx
     ? `<div class="sn-approx">Episode covers ${esc(ep.ref)}</div>`
@@ -15327,6 +15887,9 @@ function snWeekRow(n) {
 function buildPodcastCards() {
   const container = document.getElementById('podcastCards');
   if (!container) return;
+  if (_w.series !== activeSeries) { closeWords(); _w.keep = false; _w.series = activeSeries; }
+  const bar = document.getElementById('listenNowPlaying');
+  if (bar && !currentAudioId) bar.classList.toggle('no-episodes', typeof SERMON_NOTES === 'undefined' || !Object.keys(SERMON_NOTES || {}).length);
   if (typeof isAdhoc === 'function' && isAdhoc()) {
     container.innerHTML = adhocEmptyCard('Podcast');
     return;
@@ -15350,10 +15913,15 @@ function buildPodcastCards() {
   container.innerHTML = show + `<div class="card sn-list">${rows}</div>`;
 
   updateTrackButtons();   // restore any saved progress fills
+  if (!currentAudioId) {  // pick up the last episode where it was left
+    let last = null; try { last = localStorage.getItem('acts-listen-last'); } catch (e) {}
+    if (last && container.querySelector('[data-track-id="' + CSS.escape(last) + '"]')) cueAudio(last);
+  }
 }
 
 /* Study tab -> this week's episode */
 function goToListenWeek(n) {
+  closeWords(); _w.keep = false;
   goToTab('podcasts');
   setTimeout(function () {
     const el = document.querySelector('.sn-row [data-track-id="' + snTrackId(n) + '"]')
@@ -16208,6 +16776,7 @@ function init() {
 }
 
 init();
+initWords();
 
 
 function switchToHome() {
