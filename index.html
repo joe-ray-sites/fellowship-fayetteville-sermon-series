@@ -3590,6 +3590,62 @@ body[data-series="moses"] #section-home .cta-btn { border-color: rgba(255,255,25
 .inst-install-btn { margin: 4px 0 8px; }
 .home-install { display: flex; justify-content: center; padding: 10px 20px 36px; }
 
+/* ── UP NEXT: COLOSSIANS — the background page behind the last Home band.
+   The accent is "colossinus", the cyclamen purple ancient writers name after
+   Colossae's wool. Scoped to the overlay, and off in Colorblind Mode. ── */
+body:not([data-series="moses"]) #upNextBand { display: none; }
+html[data-theme="light"]:not([data-mono="1"]) #colossians-overlay {
+  --md-sys-color-primary: #7B1E5A; --devotion-gold: #7B1E5A;
+  --devotion-gold-bg: rgba(123,30,90,0.08); --cx-dye: #9B2C74; --cx-river: #4C86C6;
+}
+html:not([data-theme="light"]):not([data-mono="1"]) #colossians-overlay {
+  --md-sys-color-primary: #EBA3CF; --devotion-gold: #EBA3CF;
+  --devotion-gold-bg: rgba(235,163,207,0.11); --cx-dye: #9B2C74; --cx-river: #4C86C6;
+}
+#colossians-overlay .guide-inner { zoom: var(--tz, 1); }
+/* One long word in a wide face: hold it inside the column at the largest text sizes. */
+#colossians-title { font-size: calc(clamp(25px, 7.6vw, 33px) * min(1, 1.3 / var(--tz, 1))); }
+.cx-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
+.cx-jump button {
+  min-height: 40px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  background: var(--md-sys-color-surface); color: var(--md-sys-color-primary);
+  border: 1px solid var(--md-sys-color-outline); font: 600 13px/1.2 var(--ff-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.cx-fig { margin: 26px 0; }
+.cx-fig img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--md-sys-color-surface-variant); }
+.cx-fig figcaption { margin-top: 9px; font-size: 13px; line-height: 1.55; color: var(--md-sys-color-on-surface-variant); }
+.cx-fig figcaption span { display: block; margin-top: 2px; font-size: 11.5px; }
+.cx-narrow { max-width: 340px; margin-left: auto; margin-right: auto; }
+.cx-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 26px 0 0; background: var(--md-sys-color-outline-variant); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; overflow: hidden; }
+.cx-facts div { padding: 15px 14px; background: var(--md-sys-color-surface); font-size: 13px; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
+.cx-facts b { display: block; margin-bottom: 3px; font: 600 21px/1.2 var(--ff-mono); font-stretch: var(--fx-mono); color: var(--md-sys-color-primary); }
+.cx-map { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; border-radius: 12px; background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
+.cx-map text { font-family: var(--ff-sans); font-size: 12px; fill: var(--md-sys-color-on-surface-variant); }
+.cx-map .cx-city { font-size: 14px; font-weight: 700; fill: var(--md-sys-color-on-surface); }
+.cx-map .cx-here { fill: var(--md-sys-color-primary); }
+.cx-dye { display: flex; align-items: center; gap: 15px; margin: 22px 0; padding: 15px; border-radius: 12px; background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
+.cx-dye i { flex: 0 0 54px; height: 54px; border-radius: 10px; background: var(--cx-dye, #000000); }
+.cx-dye p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--md-sys-color-on-surface-variant); }
+.cx-dye strong { color: var(--md-sys-color-on-surface); }
+.cx-people { margin: 0 0 26px; }
+.cx-person { padding: 17px 0; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.cx-person:last-child { border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.cx-person h3 { margin: 0; font: 650 17px/1.35 var(--ff-sans); color: var(--md-sys-color-on-surface); }
+.cx-role { margin: 2px 0 7px; font-size: 13px; font-weight: 600; color: var(--md-sys-color-primary); }
+.cx-person p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--md-sys-color-on-surface-variant); }
+.cx-ref { display: block; margin-top: 6px; font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); }
+.cx-time { list-style: none; margin: 0; padding: 0; }
+.cx-time li { position: relative; padding: 0 0 20px 24px; font-size: 15px; line-height: 1.65; color: var(--md-sys-color-on-surface-variant); border-left: 2px solid var(--md-sys-color-outline-variant); margin-left: 6px; }
+.cx-time li:last-child { padding-bottom: 0; }
+.cx-time li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--md-sys-color-primary); }
+.cx-time b { display: block; color: var(--md-sys-color-on-surface); }
+.cx-src { margin-top: 14px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.cx-src summary { padding: 15px 0; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--md-sys-color-on-surface); }
+.cx-src li { font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.cx-src a { color: var(--md-sys-color-primary); text-underline-offset: 2px; }
+#colossians-overlay :is(button, a, summary):focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
 /* ── COLORBLIND MODE — pure black & white, no colour and no shading.
    html[data-mono="1"] is set before first paint (head script, acts-mono) and
    toggled from the header menu. The token override covers everything the
@@ -3961,6 +4017,17 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
         <h2 class="cta-title reveal-item">Listen</h2>
         <p class="cta-text reveal-item">Teaching and conversation for the drive, the walk, or the quiet part of the morning &mdash; the message brought close enough to hear.</p>
         <button class="cta-btn reveal-item" type="button" onclick="goToTab('podcasts')">Start Listening <span class="material-symbols-rounded">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <!-- Up Next — the study after Moses. Shown only while Moses is on screen. -->
+    <div class="cta-band" id="upNextBand">
+      <div class="cta-bg"><img loading="lazy" src="assets/series/colossians/honaz.jpg" alt="Green fields at Colossae below the snow-topped ridge of Mount Honaz"></div>
+      <div class="cta-content">
+        <div class="cta-eyebrow reveal-item">Up Next</div>
+        <h2 class="cta-title reveal-item">Colossians</h2>
+        <p class="cta-text reveal-item">After Moses, a letter to a small church Paul had never visited. Meet the city, and the people who first heard it read aloud.</p>
+        <button class="cta-btn reveal-item" type="button" onclick="openColossians()">Meet the Church <span class="material-symbols-rounded">arrow_forward</span></button>
       </div>
     </div>
 
@@ -15048,6 +15115,28 @@ function setCtaImages(id) {
   });
 }
 
+/* ── Up Next: Colossians — background page opened from the last Home band ── */
+function openColossians() {
+  const el = document.getElementById('colossians-overlay');
+  if (!el) return;
+  const body = document.getElementById('colossians-body');
+  if (body) body.scrollTop = 0;
+  el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeColossians() {
+  const el = document.getElementById('colossians-overlay');
+  if (!el) return;
+  el.classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Set scrollTop directly: smooth scrolling is a silent no-op in some webviews.
+function cxJump(id) {
+  const body = document.getElementById('colossians-body');
+  const t = document.getElementById(id);
+  if (body && t) body.scrollTop += t.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+}
+
 /* ── Introduction to Personal Bible Study (header menu) ── */
 /* ── Download the App ────────────────────────────────────────────────────
    iOS has no install API — a page cannot press Safari's Share button — so iOS
@@ -15167,6 +15256,8 @@ document.addEventListener('keydown', function (e) {
   if (pb && pb.classList.contains('open')) closePbs();
   const iv = document.getElementById('install-overlay');
   if (iv && iv.classList.contains('open')) closeInstall();
+  const cx = document.getElementById('colossians-overlay');
+  if (cx && cx.classList.contains('open')) closeColossians();
   const io = document.getElementById('insights-overlay');
   if (io && io.classList.contains('open')) closeInsightsPage();
 });
@@ -16337,6 +16428,94 @@ function _onCtaScroll() {
      HOW TO USE THIS GUIDE  (header menu)
      Text is the study journal's own front matter, printed pages 10-11.
      ==================================================================== -->
+<!-- Up Next: Colossians — history of the city, the church and its people.
+     Original copy; sources and image licences are listed at the foot of the page. -->
+<div id="colossians-overlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="colossians-title">
+  <div class="guide-app-bar">
+    <button class="icon-btn" onclick="closeColossians()" aria-label="Back">
+      <span class="material-symbols-rounded">arrow_back</span>
+    </button>
+    <span class="guide-app-bar-title">Up Next</span>
+  </div>
+  <div class="guide-body" id="colossians-body">
+    <div class="guide-inner">
+      <div class="guide-eyebrow">Up Next &middot; After Moses</div>
+      <h1 class="guide-display" id="colossians-title">Colossians</h1>
+      <p class="guide-lead">Around AD 60 a letter arrived in a small city in what is now western Turkey. The church there met in a house. Most of them had never seen Paul. This is who they were, and where they lived.</p>
+      <div class="cx-jump" role="group" aria-label="Jump to a section">
+        <button type="button" onclick="cxJump('cx-city')">The city</button><button type="button" onclick="cxJump('cx-church')">The church</button><button type="button" onclick="cxJump('cx-people')">The people</button><button type="button" onclick="cxJump('cx-letter')">The letter</button><button type="button" onclick="cxJump('cx-angels')">The angels</button><button type="button" onclick="cxJump('cx-now')">The dig</button><button type="button" onclick="cxJump('cx-time')">Timeline</button>
+      </div>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/mound.jpg" width="960" height="600" alt="A grassy mound under a cloudy sky, with a worn footpath climbing it"><figcaption>The mound of Colossae today. Most of the ancient city is still under the grass.<span>Photo: A. Savin, Free Art License</span></figcaption></figure>
+      <div class="cx-facts"><div><b>100 miles</b>inland from Ephesus, roughly</div><div><b>3 cities</b>sharing one valley and one circle of churches</div><div><b>95 verses</b>in four short chapters</div><div><b>2025</b>the year systematic excavation finally began</div></div>
+      <section class="guide-section" id="cx-city"><h2 class="guide-section-label">The city</h2>
+      <p class="guide-p">Colossae stood in the Lycus Valley, in the region called Phrygia, on the road that ran from the Aegean coast into the heart of Asia Minor. Mount Cadmus rose behind it, and cold mountain water ran beside it.</p>
+      <figure class="cx-fig"><svg class="cx-map" viewBox="0 0 340 372" role="img" aria-label="Map of the Lycus Valley: Hierapolis in the north, Laodicea about six miles south of it, and Colossae about nine miles southeast of Laodicea, with Mount Cadmus to the south.">
+  <path d="M130 372 L176 322 L200 338 L232 300 L262 330 L290 312 L340 356 L340 372 Z" fill="var(--md-sys-color-surface-variant)"/>
+  <path d="M340 236 C300 214 262 226 230.8 220.0 C190 196 160 150 124 134 C84 116 52 92 0 70" fill="none" stroke="var(--cx-river, #000000)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M0 158 C40 172 70 176 96.9 174.5 C140 190 190 214 230.8 229.0 C270 242 300 262 340 270" fill="none" stroke="var(--md-sys-color-on-surface-variant)" stroke-width="1.6" stroke-dasharray="5 5"/>
+  <circle cx="112.9" cy="75.5" r="5.5" fill="var(--md-sys-color-on-surface)"/><text class="cx-city" x="123.9" y="74.5">Hierapolis</text><text x="123.9" y="89.5">hot springs</text>
+  <circle cx="96.9" cy="174.5" r="5.5" fill="var(--md-sys-color-on-surface)"/><text class="cx-city" x="36.900000000000006" y="198.5">Laodicea</text><text x="36.900000000000006" y="213.5">the wealthy neighbor</text>
+  <circle cx="230.8" cy="229.0" r="8" fill="var(--md-sys-color-primary)"/><text class="cx-city cx-here" text-anchor="end" x="218.8" y="251.0">Colossae</text>
+  <text x="193" y="357">Mount Cadmus (Honaz)</text>
+  <text x="8" y="60">Lycus River</text>
+  <text x="8" y="150">&larr; to Ephesus</text>
+  <path d="M20 340 v5 h100 v-5" fill="none" stroke="var(--md-sys-color-on-surface-variant)" stroke-width="1.4"/><text x="20" y="334">10 km / 6 mi</text>
+</svg><figcaption>The Lycus Valley. City positions are to scale; the river, road and mountain are sketched in.<span>Map drawn for this page</span></figcaption></figure>
+      <p class="guide-p">It was old and once important. Herodotus called it a great city when he told how Xerxes and his Persian army passed through in 480 BC. Eighty years later Xenophon, marching with another army, stayed seven days and described it as large and prosperous.</p>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/honaz.jpg" width="960" height="650" alt="Green fields with a snow-topped mountain ridge behind them"><figcaption>Looking from Colossae toward Mount Honaz, the ancient Mount Cadmus.<span>Photo: Gülhan Nurhan, CC BY-SA 4.0</span></figcaption></figure>
+      <p class="guide-p">Its living came from sheep. The geographer Strabo says the flocks around Laodicea and Colossae brought both cities a handsome income.</p>
+      <div class="cx-dye"><i aria-hidden="true"></i><p><strong>Colossinus.</strong> The city&rsquo;s wool gave its name to a color. Pliny connects it with the purple of the cyclamen flower. The swatch, and the accent color on this page, are our approximation.</p></div>
+      <p class="guide-p">By Paul&rsquo;s day the neighbors had overtaken it. Laodicea, about nine miles away, had grown rich, and Hierapolis drew visitors to its hot springs. Historians have usually pictured first-century Colossae as a town in decline. The team now working at the site thinks it kept producing and trading for longer than that picture allows.</p>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/laodicea.jpg" width="960" height="600" alt="A paved Roman street lined with standing columns, mountains in the distance"><figcaption>Laodicea, the neighbor that outgrew Colossae. Paul asked the two churches to swap letters (Colossians 4:16).<span>Photo: A. Savin, Free Art License</span></figcaption></figure>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/hierapolis.jpg" width="944" height="625" alt="A large stone Roman theater seen from its top row"><figcaption>The theater at Hierapolis, across the valley. Epaphras worked hard for the believers here too (Colossians 4:13).<span>Photo: Daniel Culsan, CC BY 4.0</span></figcaption></figure>
+      <p class="guide-p">Then the ground moved. Tacitus reports that an earthquake flattened Laodicea in AD 60, and that the city rebuilt without help from Rome. He doesn&rsquo;t mention Colossae, but archaeologists believe the whole valley was hit. The letter and the earthquake fall within a few years of each other, and nobody knows for certain which came first.</p></section>
+      <section class="guide-section" id="cx-church"><h2 class="guide-section-label">How the church began</h2>
+      <p class="guide-p">The story starts in Ephesus. When the synagogue there turned against him, Paul moved his teaching to the lecture hall of Tyrannus and kept at it every day for two years. Some manuscripts of Acts add that he taught from about eleven in the morning until four, the hot hours when most people were resting.</p>
+      <p class="guide-p">Luke says that in those two years the whole province of Asia heard the word of the Lord (Acts 19:9&ndash;10). Paul didn&rsquo;t walk to every town. People heard him in Ephesus and carried the news home.</p>
+      <figure class="cx-fig cx-narrow"><img loading="lazy" src="assets/ephesus-paul-1649.jpg" width="837" height="1000" alt="Paul preaching from steps while men burn a pile of books in front of him"><figcaption><em>Saint Paul at Ephesus</em>, painted by Eustache Le Sueur in 1649. New believers burn their books of magic (Acts 19:19).<span>Public domain. From our Greece trip app</span></figcaption></figure>
+      <p class="guide-p">One of them was Epaphras, a man from Colossae. The Colossians learned the gospel from him (1:7), and he seems to have done the same work in Laodicea and Hierapolis (4:13). Paul writes to them as people who have not met him face to face (2:1).</p>
+      <p class="guide-p">There was no church building. They gathered in homes. We know of one household in Laodicea, Nympha&rsquo;s, and one that is almost always placed in Colossae, Philemon&rsquo;s.</p>
+      <p class="guide-p">Many of them had been Gentiles with no background in Israel&rsquo;s God (1:21, 27). But they had Jewish neighbors. Josephus preserves a letter in which King Antiochus III settles two thousand Jewish families in Lydia and Phrygia, more than two centuries before Paul.</p></section>
+      <section class="guide-section" id="cx-people"><h2 class="guide-section-label">The people</h2>
+      <p class="guide-p">For a church this small, we know a surprising number of names. They come from Colossians and from the short letter to Philemon, which share much of the same cast and probably traveled together.</p>
+      <div class="pbs-sub">In the valley</div><div class="cx-people"><div class="cx-person"><h3>Epaphras</h3><div class="cx-role">Founder and pastor</div><p>A Colossian himself. He brought the gospel to his hometown, then traveled to Paul with news of how the church was doing. Paul describes him wrestling in prayer for the people back home, and later calls him a fellow prisoner.</p><span class="cx-ref">Colossians 1:7&ndash;8; 4:12&ndash;13; Philemon 23</span></div><div class="cx-person"><h3>Philemon</h3><div class="cx-role">Host of a house church</div><p>A man with a home big enough for a congregation, and an owner of slaves. Paul calls him a dear friend and fellow worker, and asks him for something costly.</p><span class="cx-ref">Philemon 1&ndash;7</span></div><div class="cx-person"><h3>Apphia</h3><div class="cx-role">A sister in the church</div><p>Greeted by name beside Philemon. Many readers take her to be his wife. Paul simply calls her our sister.</p><span class="cx-ref">Philemon 2</span></div><div class="cx-person"><h3>Archippus</h3><div class="cx-role">Fellow soldier</div><p>Possibly part of the same household. The whole church is told to encourage him to finish the ministry he was given. We aren&rsquo;t told what it was.</p><span class="cx-ref">Colossians 4:17; Philemon 2</span></div><div class="cx-person"><h3>Onesimus</h3><div class="cx-role">The one who came back</div><p>Enslaved in Philemon&rsquo;s house, he was separated from his master, met Paul and came to faith. He is usually thought to have run away, though the letter never quite says so. His name means &ldquo;useful,&rdquo; and Paul plays on it. He went home carrying the letter that asks Philemon to receive him as a brother.</p><span class="cx-ref">Colossians 4:9; Philemon 10&ndash;18</span></div><div class="cx-person"><h3>Nympha</h3><div class="cx-role">Host in Laodicea</div><p>A church met in her house, a few hours&rsquo; walk down the valley. Some later manuscripts turned her into a man; the earliest ones support a woman.</p><span class="cx-ref">Colossians 4:15</span></div></div>
+      <figure class="cx-fig cx-narrow"><img loading="lazy" src="assets/series/colossians/p87.jpg" width="620" height="701" alt="A small torn piece of papyrus with several lines of Greek handwriting"><figcaption>A scrap of Philemon copied in the early 200s. It holds parts of verses 13&ndash;15, where Paul wonders whether Onesimus was parted from Philemon for a while so that he could have him back for good.<span>P. K&ouml;ln 12 (Papyrus 87), University of Cologne. Public domain</span></figcaption></figure>
+      <div class="pbs-sub">With Paul</div><div class="cx-people"><div class="cx-person"><h3>Timothy</h3><div class="cx-role">Co-sender</div><p>Named with Paul in the first line of both letters.</p><span class="cx-ref">Colossians 1:1; Philemon 1</span></div><div class="cx-person"><h3>Tychicus</h3><div class="cx-role">Letter carrier</div><p>From the province of Asia. He carried the letter, traveled with Onesimus, and was trusted to tell the church everything the letter left out.</p><span class="cx-ref">Colossians 4:7&ndash;8; Acts 20:4</span></div><div class="cx-person"><h3>Aristarchus</h3><div class="cx-role">Fellow prisoner</div><p>A Macedonian from Thessalonica. He was seized in the riot at Ephesus and later sailed with Paul toward Rome.</p><span class="cx-ref">Colossians 4:10; Acts 19:29; 27:2</span></div><div class="cx-person"><h3>Mark</h3><div class="cx-role">The second chance</div><p>Barnabas&rsquo;s cousin. Years earlier Paul had refused to travel with him. Now he is a comfort, and the church is told to welcome him.</p><span class="cx-ref">Colossians 4:10; Acts 15:37&ndash;39</span></div><div class="cx-person"><h3>Jesus, called Justus</h3><div class="cx-role">Jewish co-worker</div><p>This one verse is all we know about him.</p><span class="cx-ref">Colossians 4:11</span></div><div class="cx-person"><h3>Luke</h3><div class="cx-role">The doctor</div><p>It is this letter that tells us Luke was a physician.</p><span class="cx-ref">Colossians 4:14</span></div><div class="cx-person"><h3>Demas</h3><div class="cx-role">The one who left</div><p>Here he sends greetings with everyone else. In a later letter Paul says Demas has deserted him.</p><span class="cx-ref">Colossians 4:14; 2 Timothy 4:10</span></div></div>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/tychicus-dore.jpg" width="960" height="663" alt="Engraving of Paul in chains going over a letter with a younger man"><figcaption>Paul in prison with Tychicus, as Gustave Dor&eacute; imagined them.<span>Engraving, 19th century. Public domain</span></figcaption></figure>
+      <p class="guide-p">Think about the room where this was first read. The letter says that in Christ there is no longer slave or free (3:11). Then it speaks to slaves and masters directly (3:22&ndash;4:1). If Philemon&rsquo;s church was in Colossae, Onesimus and Philemon may both have been there listening.</p></section>
+      <section class="guide-section" id="cx-letter"><h2 class="guide-section-label">The letter</h2>
+      <p class="guide-p">Paul was a prisoner when he wrote (4:3, 18). The traditional setting is Rome, about AD 60 to 62. Some scholars prefer an earlier imprisonment in Ephesus. The letter gives Paul as its author, and the church has read it that way from early on. Many modern scholars agree; others think a close associate wrote it in his name.</p>
+      <figure class="cx-fig cx-narrow"><img loading="lazy" src="assets/series/colossians/paul-rembrandt.jpg" width="760" height="925" alt="An old man with a white beard sits on a prison bed, pen in hand, lost in thought"><figcaption><em>Saint Paul in Prison</em>, Rembrandt, 1627.<span>Staatsgalerie Stuttgart. Public domain</span></figcaption></figure>
+      <div class="pbs-sub">What had gone wrong</div>
+      <p class="guide-p">Epaphras had good news about their faith, and one worry. Somebody was telling the Colossians that Christ was a fine start but not enough. Paul never names the teachers. From chapter 2 we can pick out what they were selling:</p>
+      <ul class="guide-ul"><li>An impressive-sounding philosophy built on human tradition (2:8)</li><li>Rules about food, festivals and Sabbaths (2:16)</li><li>Visions, and something to do with worshiping angels (2:18)</li><li>Harsh treatment of the body, with a list of things not to touch or taste (2:21&ndash;23)</li></ul>
+      <p class="guide-p">Scholars still argue over whether this was mainly Jewish, mainly local folk religion, or a blend. Paul&rsquo;s answer doesn&rsquo;t depend on settling that. Everything they were being offered, they already had in Christ (2:9&ndash;10).</p>
+      <div class="pbs-sub">Four chapters</div>
+      <ol class="guide-ol"><li><strong>Who Christ is.</strong> Thanks, a prayer, and a soaring passage many think was an early hymn (1:15&ndash;20).</li><li><strong>Christ is enough.</strong> The warning, and the reasons not to be taken captive.</li><li><strong>A new life.</strong> Old habits come off like clothes and new ones go on, starting at home.</li><li><strong>Real people.</strong> Prayer, wise speech, and the names you have just met.</li></ol>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/p46.jpg" width="932" height="647" alt="Two facing pages of brown papyrus covered in Greek handwriting"><figcaption>Pages from the oldest surviving collection of Paul&rsquo;s letters, copied around AD 200. This sheet includes the opening of Colossians.<span>Papyrus 46, Chester Beatty Library, Dublin. Public domain</span></figcaption></figure></section>
+      <section class="guide-section" id="cx-angels"><h2 class="guide-section-label">The angels of Colossae</h2>
+      <p class="guide-p">The line about angels (2:18) has puzzled readers for centuries. In late 2026 it got more interesting. On December 15, Turkish officials announced that a clay perfume bottle from Colossae, nearly two thousand years old, carries faint Greek writing. Special imaging picked out the names Michael and Gabriel, along with what looks like a plea for protection.</p>
+      <p class="guide-p">It may have been a charm. The full text hasn&rsquo;t been published, no one knows who owned it, and calling on angels isn&rsquo;t the same as worshiping them. It does suggest that people in this city looked to angels for help.</p>
+      <a class="guide-link" href="https://www.turkiyetoday.com/culture/could-a-2000-year-old-bottle-from-turkiye-shed-light-on-a-biblical-mystery-3234991" target="_blank" rel="noopener"><span class="material-symbols-rounded">open_in_new</span><span class="guide-link-main">See the bottle<span class="guide-link-sub">Photos and report, T&uuml;rkiye Today, December 22, 2026</span></span></a>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/chonae.jpg" width="939" height="645" alt="Gold-ground miniature of the archangel Michael driving a staff toward rushing water beside a church"><figcaption>The legend of the miracle at Chonae: Michael turns back a flood sent to destroy a church.<span>Menologion of Basil II, about 985. Public domain</span></figcaption></figure>
+      <p class="guide-p">Michael stayed. By late antiquity Colossae was known for a great church in his name, and Christians told a story of the archangel splitting the rock to swallow a flood. As the old site emptied, people settled a few miles south at Chonae, today&rsquo;s town of Honaz.</p></section>
+      <section class="guide-section" id="cx-now"><h2 class="guide-section-label">What is there now</h2>
+      <p class="guide-p">For a long time, not much to see. Ephesus, Laodicea and Hierapolis were dug, restored and filled with visitors. Colossae stayed a hill in a field.</p>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/blocks.jpg" width="960" height="600" alt="Large cut stone blocks lying in rows on open ground"><figcaption>Cut stone blocks lying in the open at Colossae.<span>Photo: A. Savin, Free Art License</span></figcaption></figure>
+      <p class="guide-p">That has changed. A team from Pamukkale University led by Bar&#305;&#351; Yener began surveying in 2021 and opened the first systematic excavation in July 2025. They started in the northern cemetery, where looters had been at work, and uncovered 76 graves cut into the rock. With the dead were lamps, perfume flasks, jewelry, coins and amulets.</p>
+      <figure class="cx-fig"><img loading="lazy" src="assets/series/colossians/rock-cut.jpg" width="960" height="640" alt="A hollow in a rock outcrop on a grassy slope"><figcaption>A hollowed outcrop on the side of the acropolis.<span>Photo: A. Savin, Free Art License</span></figcaption></figure>
+      <p class="guide-p">The city Paul wrote to is mostly still waiting underground.</p></section>
+      <section class="guide-section" id="cx-time"><h2 class="guide-section-label">Timeline</h2><ol class="cx-time"><li><b>480 BC</b>Xerxes and the Persian army pass through Colossae.</li><li><b>401 BC</b>Xenophon stays seven days in a large and prosperous city.</li><li><b>About 210 BC</b>Antiochus III orders two thousand Jewish families settled in Lydia and Phrygia.</li><li><b>About AD 52&ndash;55</b>Paul teaches in Ephesus. Epaphras takes the gospel home.</li><li><b>AD 60</b>Earthquake in the valley. Laodicea falls and rebuilds.</li><li><b>About AD 60&ndash;62</b>Tychicus and Onesimus arrive with the letters, on the traditional dating.</li><li><b>Early 100s</b>Ignatius writes to Ephesus and praises its bishop, a man named Onesimus. Some wonder if he is the same person. The name was common, so no one can say.</li><li><b>About AD 200</b>A scribe copies Colossians into the collection we call Papyrus 46.</li><li><b>AD 858</b>Chonae, the town that succeeded Colossae, becomes the seat of an archbishop.</li><li><b>2025</b>The first systematic excavation opens.</li></ol></section>
+      <section class="guide-panel" style="margin-top:40px"><h2 class="guide-section-label">From Moses to Colossians</h2>
+      <p class="guide-p">The two studies meet in one sentence. Moses gave Israel its feasts, its food laws and its Sabbath. Paul tells the Colossians that these were a shadow, and that the substance is Christ (2:16&ndash;17). What we learn with Moses is the background for what comes next.</p></section>
+      <a class="guide-link" style="margin-top:22px" href="https://www.biblegateway.com/passage/?search=Colossians%201-4&amp;version=NIV" target="_blank" rel="noopener"><span class="material-symbols-rounded">menu_book</span><span class="guide-link-main">Read Colossians<span class="guide-link-sub">Four chapters, NIV, on Bible Gateway</span></span></a>
+      <a class="guide-link" href="https://www.biblegateway.com/passage/?search=Philemon&amp;version=NIV" target="_blank" rel="noopener"><span class="material-symbols-rounded">menu_book</span><span class="guide-link-main">Read Philemon<span class="guide-link-sub">One page, 25 verses</span></span></a>
+      <details class="cx-src" style="margin-top:34px"><summary>Sources</summary><ul class="guide-ul"><li><a href="https://www.pau.edu.tr/kolossai/en/sayfa/urban-history" target="_blank" rel="noopener">Pamukkale University, Colossae excavation: urban history</a></li><li><a href="https://www.pau.edu.tr/kolossai/en/sayfa/location-and-geographical-framework" target="_blank" rel="noopener">Pamukkale University: location and geography</a></li><li><a href="https://www.pau.edu.tr/kolossai/en/sayfa/north-necropolis-excavations" target="_blank" rel="noopener">Pamukkale University: 2025 cemetery excavation</a></li><li><a href="https://www.turkiyetoday.com/culture/could-a-2000-year-old-bottle-from-turkiye-shed-light-on-a-biblical-mystery-3234991" target="_blank" rel="noopener">T&uuml;rkiye Today: the inscribed perfume bottle</a></li><li><a href="https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/12H*.html" target="_blank" rel="noopener">Strabo, Geography 12.8</a></li><li><a href="https://en.wikisource.org/wiki/The_Annals_(Tacitus)/Book_14" target="_blank" rel="noopener">Tacitus, Annals 14.27</a></li><li><a href="https://lexundria.com/j_aj/12.147-12.153/wst" target="_blank" rel="noopener">Josephus, Antiquities 12.147&ndash;153</a></li><li><a href="https://www.newadvent.org/fathers/0104.htm" target="_blank" rel="noopener">Ignatius, To the Ephesians</a></li><li><a href="https://www.biola.edu/blogs/good-book-blog/2025/luke-was-a-doctor-barnabas-had-a-cousin-nine-things-we-wouldn-t-know-without-colossians-4" target="_blank" rel="noopener">Kenneth Berding, Biola University: what Colossians 4 tells us</a></li><li><a href="https://michaelfbird.substack.com/p/nympha-and-her-house-church?s=r" target="_blank" rel="noopener">Michael Bird: Nympha and her house church</a></li><li><a href="https://en.wikipedia.org/wiki/Colossae" target="_blank" rel="noopener">Wikipedia: Colossae</a></li><li>The Ephesus material draws on our Greece 2026 trip app.</li></ul></details>
+      <details class="cx-src" style="margin-top:0"><summary>Image credits</summary><ul class="guide-ul"><li><a href="https://commons.wikimedia.org/wiki/File:TR_Colossae_site_asv2020-02_img02.jpg" target="_blank" rel="noopener">Mound of Colossae</a>, A. Savin, <a href="https://artlibre.org/licence/lal/en" target="_blank" rel="noopener">Free Art License</a></li><li><a href="https://commons.wikimedia.org/wiki/File:TR_Colossae_site_asv2020-02_img08.jpg" target="_blank" rel="noopener">Stone blocks, Colossae</a>, A. Savin, <a href="https://artlibre.org/licence/lal/en" target="_blank" rel="noopener">Free Art License</a></li><li><a href="https://commons.wikimedia.org/wiki/File:TR_Colossae_site_asv2020-02_img01.jpg" target="_blank" rel="noopener">Rock outcrop, Colossae</a>, A. Savin, <a href="https://artlibre.org/licence/lal/en" target="_blank" rel="noopener">Free Art License</a></li><li><a href="https://commons.wikimedia.org/wiki/File:TR_Pamukkale_Laodicea_asv2020-02_img11.jpg" target="_blank" rel="noopener">Syria Street, Laodicea</a>, A. Savin, <a href="https://artlibre.org/licence/lal/en" target="_blank" rel="noopener">Free Art License</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Colossae%27den_Honaz_g%C3%B6r%C3%BCn%C3%BCm.jpg" target="_blank" rel="noopener">Mount Honaz from Colossae</a>, Gülhan Nurhan, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Th%C3%A9%C3%A2tre_antique_d%27Hi%C3%A9rapolis.jpg" target="_blank" rel="noopener">Theater, Hierapolis</a>, Daniel Culsan, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Bifolio_from_Paul%27s_Letter_to_the_Romans,_the_end_of_Paul%27s_Letter_to_the_Philippians_and_the_beginning_of_Paul%27s_Letter_to_the_Colossians.jpg" target="_blank" rel="noopener">Papyrus 46</a>, public domain</li><li><a href="https://commons.wikimedia.org/wiki/File:Cologne,_Uni_K%C3%B6ln_Ms_Papyrus_12_recto_Philemon_13-15.jpg" target="_blank" rel="noopener">Papyrus 87</a>, public domain</li><li><a href="https://commons.wikimedia.org/wiki/File:Rembrandt_St._Paul_in_Prison.jpg" target="_blank" rel="noopener">Rembrandt, Saint Paul in Prison</a>, public domain</li><li><a href="https://commons.wikimedia.org/wiki/File:St_Paul_in_prison.jpg" target="_blank" rel="noopener">Dor&eacute;, Paul and Tychicus</a>, public domain</li><li><a href="https://commons.wikimedia.org/wiki/File:Miracle_at_Chonae_(Menologion_of_Basil_II).jpg" target="_blank" rel="noopener">Miracle at Chonae</a>, public domain</li><li>Le Sueur, Saint Paul at Ephesus, public domain</li></ul><p class="guide-p" style="font-size:13px">Images are from Wikimedia Commons, resized and in some cases lightly cropped. Each stays under its own license.</p></details>
+    </div>
+  </div>
+</div>
+
 <!-- Download the App — installing the PWA. iOS has no install API (a page
      cannot press Safari's Share button or drive its sheet), so iOS gets a
      guided walkthrough with the owner's own screenshots; Chromium browsers
