@@ -1,22 +1,23 @@
 /* Fellowship loading screen, in three.js.
    The mark's eight pieces fly in as four pairs from opposite sides, each piece from the
-   compass direction it points, and meet in the middle. Light then breaks through the cross-shaped gap between
-   them and the camera goes through it into Home.
+   compass direction it points, and meet in the middle. The finished mark then charges up like
+   the Tesseract: light churns inside the pieces, crackles wrap around them, motes are drawn
+   in, and it goes nova, filling the screen with white that clears to Home.
 
    Every frame is a pure function of t (seconds), so renderAt(t) can draw any moment. */
 import * as THREE from './three.module.min.js';
 
 const MARK_PX = 168;          // on-screen size of the finished mark
 const CAM_Z = 10;
-const FIRST = 0.35, GAP = 0.68, FLIGHT = 0.9;   // GAP is between pairs
+const FIRST = 0.35, FLIGHT = 0.9, GAP = FLIGHT / 2;   // each pair sets off when the one before is halfway in
 const startTime = (i) => FIRST + Math.floor(i / 2) * GAP;
 export const landTime = (i) => startTime(i) + FLIGHT;
 const LOCKED = landTime(7);   // last piece home
-const BURST = LOCKED + 0.62;  // the light breaks through
-export const HANDOFF = BURST + 1.05;   // start fading to Home
+const BURST = LOCKED + 2.6;   // charged: the mark goes nova
+export const HANDOFF = BURST + 1.1;   // start fading to Home
 export const END = HANDOFF + 0.9;
 
-const ICE = new THREE.Color(0xf4f9ff), SKY = new THREE.Color(0x5fa8ff);
+const ICE = new THREE.Color(0xf4f9ff), GLASS = new THREE.Color(0x0d3fa8);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 
@@ -41,6 +42,44 @@ function piecesFrom(d) {
   // Pairs: north + south, east + west with the long pieces, then again with the short ones.
   const rank = (p) => (p.len > 0.75 ? 0 : 4) + (p.dir.y > 0 ? 0 : p.dir.y < 0 ? 1 : p.dir.x > 0 ? 2 : 3);
   return list.sort((a, b) => rank(a) - rank(b));
+}
+
+const NOISE = `
+  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = 0.5, v = 0.0; for (int i = 0; i < 4; i++){ v += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.1; a *= 0.5; } return v; }
+  // cloudy light folding through itself, 0..1
+  float churn(vec2 p, float t){ vec2 q = vec2(fbm(p + t * 0.5), fbm(p + 4.7 - t * 0.42)); return smoothstep(0.25, 0.75, fbm(p + 2.2 * q + t * 0.3)); }`;
+
+/* How far each point is from the mark's outline (0 inside), so light can hug its exact shape
+   and the nova can grow out of it. Covers FIELD world units either side of the centre. */
+const FIELD = 2;
+function distanceField(d) {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true }), k = n / (4 * 50 * FIELD / 2);
+  g.setTransform(k, 0, 0, -k, n / 2 - 50 * k, n / 2 + 50 * k);         // texture rows run bottom up
+  g.fill(new Path2D(d));
+  const px = g.getImageData(0, 0, n, n).data, f = new Float64Array(n * n);
+  for (let i = 0; i < n * n; i++) f[i] = px[i * 4 + 3] > 127 ? 0 : 1e9;
+  const v = new Int32Array(n), z = new Float64Array(n + 1), row = new Float64Array(n);
+  const pass = (at, step) => {                                          // exact squared distance, one line at a time
+    for (let q = 0; q < n; q++) row[q] = f[at + q * step];
+    let m = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+    for (let q = 1; q < n; q++) {
+      let x;
+      while ((x = (row[q] + q * q - row[v[m]] - v[m] * v[m]) / (2 * q - 2 * v[m])) <= z[m]) m--;
+      v[++m] = q; z[m] = x; z[m + 1] = Infinity;
+    }
+    for (let q = 0, j = 0; q < n; q++) { while (z[j + 1] < q) j++; f[at + q * step] = (q - v[j]) ** 2 + row[v[j]]; }
+  };
+  for (let i = 0; i < n; i++) pass(i, n);
+  for (let i = 0; i < n; i++) pass(i * n, 1);
+  const out = new Uint16Array(n * n);
+  for (let i = 0; i < n * n; i++) out[i] = THREE.DataUtils.toHalfFloat(Math.sqrt(f[i]) * 2 * FIELD / n);
+  const tex = new THREE.DataTexture(out, n, n, THREE.RedFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  return tex;
 }
 
 const FULL_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -136,9 +175,20 @@ export function create(canvas, { path, anchor }) {
   const mark = new THREE.Group(); scene.add(mark);
   const quad = keep(new THREE.PlaneGeometry(1, 1));
 
+  const uE = { value: 0 }, uT = { value: 0 };
   const pieces = piecesFrom(path).map((p, i) => {
     const mesh = pieceMesh(p, keep), mat = mesh.material;
-    mesh.layers.enable(1);
+    mat.onBeforeCompile = (sh) => {                           // light churning inside the piece
+      sh.uniforms.uE = uE; sh.uniforms.uT = uT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform float uE, uT;' + NOISE)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { float c = churn(vW.xy * 2.4 + vW.z * 1.5, uT);
+            float heart = exp(-1.5 * length(vW.xy));                 // hottest where the pieces meet
+            float h = uE * (0.08 + 1.7 * c * c * c + 1.3 * heart * uE) + pow(uE, 6.0) * 1.8;
+            totalEmissiveRadiance += vec3(0.02, 0.2, 1.0) * h * 1.3 + vec3(0.25, 0.75, 1.0) * h * h * 0.75 + vec3(1.0) * h * h * h * 0.35; }`);
+    };
     mark.add(mesh);
     const trailMat = keep(new THREE.ShaderMaterial({
       ...additive, uniforms: { a: { value: 0 } },
@@ -153,35 +203,7 @@ export function create(canvas, { path, anchor }) {
     return { ...p, mesh, mat, trail, trailMat, start: startTime(i), land: landTime(i) };
   });
 
-  /* ── streaks of light, coming at the viewer from deep behind the mark ── */
   const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
-  const N = 260;
-  const sGeo = keep(new THREE.InstancedBufferGeometry());
-  sGeo.index = quad.index; sGeo.setAttribute('position', quad.attributes.position); sGeo.instanceCount = N;
-  const sA = new Float32Array(N * 4), sB = new Float32Array(N * 2);
-  for (let i = 0; i < N; i++) {
-    sA.set([rnd() * 6.2832, 1.7 + Math.pow(rnd(), 1.5) * 6.5, rnd(), 0.75 + rnd() * 0.6], i * 4);  // angle, radius, phase, speed
-    sB.set([0.011 + Math.pow(rnd(), 3) * 0.06, rnd()], i * 2);                                      // width, tint
-  }
-  sGeo.setAttribute('sA', new THREE.InstancedBufferAttribute(sA, 4));
-  sGeo.setAttribute('sB', new THREE.InstancedBufferAttribute(sB, 2));
-  const sMat = keep(new THREE.ShaderMaterial({
-    ...additive, side: THREE.DoubleSide, uniforms: { travel: { value: 0 }, len: { value: 3 }, a: { value: 0 } },
-    vertexShader: `attribute vec4 sA; attribute vec2 sB; uniform float travel, len; varying vec2 vP; varying float vTint, vFade;
-      void main(){
-        float z = mod(sA.z * 70.0 + travel * sA.w, 70.0) - 60.0;
-        vec2 r = vec2(cos(sA.x), sin(sA.x));
-        vP = position.xy + 0.5; vTint = sB.y;
-        vFade = smoothstep(-60.0, -34.0, z) * (1.0 - smoothstep(4.0, 9.0, z));
-        vec3 p = vec3(r * sA.y + vec2(-r.y, r.x) * position.y * sB.x * 2.0, z + position.x * len * (0.6 + sB.y));
-        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `varying vec2 vP; varying float vTint, vFade; uniform float a;
-      void main(){
-        float across = 1.0 - abs(vP.y * 2.0 - 1.0), along = smoothstep(0.0, 0.8, vP.x) * (1.0 - smoothstep(0.9, 1.0, vP.x));
-        vec3 c = mix(vec3(0.06, 0.36, 1.0), vec3(0.8, 0.91, 1.0), vTint * vTint * 0.8 + along * 0.2);
-        gl_FragColor = vec4(c, across * along * vFade * a); }`,
-  }));
-  const streaks = new THREE.Mesh(sGeo, sMat); streaks.frustumCulled = false; scene.add(streaks);
 
   /* ── sparks thrown off as each piece locks ── */
   const PER = 16, sp = [], sv = [], sb = [];
@@ -207,57 +229,77 @@ export function create(canvas, { path, anchor }) {
   }));
   const sparks = new THREE.Points(pGeo, pMat); sparks.frustumCulled = false; mark.add(sparks);
 
-  /* ── the light behind the mark ── */
-  const sunMat = keep(new THREE.ShaderMaterial({
-    ...additive, uniforms: { a: { value: 0 }, core: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vUv; uniform float a, core; void main(){ float d = length(vUv); float g = pow(max(0.0, 1.0 - d), 2.4);
-      vec3 c = mix(vec3(0.03, 0.28, 0.95), vec3(0.9, 0.96, 1.0), clamp(pow(g, 1.6) * core, 0.0, 1.0));
-      gl_FragColor = vec4(c, clamp(g * a, 0.0, 1.0)); }`,
+  /* ── motes drawn into the mark while it charges ── */
+  const M = 150, mp = [], ms = [];
+  for (let i = 0; i < M; i++) {
+    const th = rnd() * 6.2832, d = 1.3 + rnd() * 1.9;
+    mp.push(Math.cos(th) * d, Math.sin(th) * d, rnd() * 0.6);
+    ms.push(LOCKED - 0.15 + rnd() * (BURST - LOCKED - 0.7), 0.8 + rnd() * 0.7, 0.5 + rnd());     // leaves at, takes, size
+  }
+  const mGeo = keep(new THREE.BufferGeometry());
+  mGeo.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3));
+  mGeo.setAttribute('trip', new THREE.Float32BufferAttribute(ms, 3));
+  const mMat = keep(new THREE.ShaderMaterial({
+    ...additive, uniforms: { t: pMat.uniforms.t, px: pMat.uniforms.px },
+    vertexShader: `attribute vec3 trip; uniform float t, px; varying float vA;
+      void main(){ float u = clamp((t - trip.x) / trip.y, 0.0, 1.0), e = u * u; vA = smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.85, 1.0, u));
+        float w = e * 1.1; vec3 p = vec3(mat2(cos(w), sin(w), -sin(w), cos(w)) * position.xy * (1.0 - 0.88 * e), position.z);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); gl_PointSize = px * trip.z * 2.4; }`,
+    fragmentShader: `varying float vA; void main(){ float d = 1.0 - length(gl_PointCoord * 2.0 - 1.0); if (d <= 0.0 || vA <= 0.01) discard;
+      gl_FragColor = vec4(mix(vec3(0.15, 0.5, 1.0), vec3(0.85, 0.95, 1.0), d), d * vA * 0.85); }`,
   }));
-  const sun = new THREE.Mesh(quad, sunMat); sun.position.z = -0.6; sun.layers.enable(1); sun.renderOrder = -1; scene.add(sun);
+  const motes = new THREE.Points(mGeo, mMat); motes.frustumCulled = false; mark.add(motes);
 
-  /* ── light shafts: the light with the mark cut out of it, smeared outward from the centre ── */
-  const rt = keep(new THREE.WebGLRenderTarget(4, 4));
-  const black = keep(new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  /* ── the light the mark gives off: halo, lit mist, crackles, and the nova ── */
+  const auraMat = keep(new THREE.ShaderMaterial({
+    ...additive, depthTest: false,
+    uniforms: { map: { value: keep(distanceField(path)) }, uE, uT, soft: { value: 0 }, pull: { value: 0 }, R: { value: 0 }, white: { value: 0 } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: NOISE + `
+      varying vec2 vP; uniform sampler2D map; uniform float uE, uT, soft, pull, R, white;
+      float filament(vec2 p, float w){ return pow(max(0.0, 1.0 - abs(2.0 * fbm(p) - 0.95) * w), 3.0); }
+      void main(){
+        vec2 q = clamp(vP, -${FIELD.toFixed(2)} + 0.02, ${FIELD.toFixed(2)} - 0.02);
+        float d = texture2D(map, q / ${(2 * FIELD).toFixed(2)} + 0.5).r + length(vP - q), out_ = smoothstep(0.0, 0.03, d);
+        float near = exp(-d * mix(9.0, 3.4, uE) * (1.0 + pull * 1.5)), far = exp(-d * (1.5 + pull * 2.5));
+        float hug = mix(0.3 + 0.7 * uE * uE * uE, 1.0, out_);               // keep the pieces' own light readable
+        near *= hug; far *= hug;
+        float mist = churn(vP * 1.5, uT * 0.9);
+        vec3 col = vec3(0.05, 0.32, 1.0) * (soft * exp(-d * 2.2) * 0.35 + uE * (near * 0.9 + far * (0.12 + 0.75 * mist * mist)))
+                 + vec3(0.55, 0.85, 1.0) * uE * uE * near * near * 0.8;
+        // crackles: thin arcs that cling to the outline and jump about
+        float beat = floor(uT * 11.0), arc = filament(vP * 1.7 + vec2(beat * 3.7, uT * 0.7), 15.0) * step(0.35, hash(vec2(beat, 3.0)))
+                   + filament(vP * 2.3 - vec2(uT * 0.8, 9.0 + floor(uT * 7.0) * 2.3), 17.0);
+        col += vec3(0.5, 0.82, 1.0) * arc * out_ * exp(-d * mix(7.0, 2.6, uE)) * smoothstep(0.2, 0.9, uE) * (1.0 - pull) * 1.1;
+        // nova: a white front that starts as the mark's own outline
+        if (R > 0.0) {
+          float f = mix(d, max(0.0, length(vP) - 0.35), smoothstep(0.05, 0.7, R));   // rounds out as it grows
+          float e = (f + (fbm(vP * 1.3 + uT) - 0.5) * 0.35 * min(R, 1.2)) / R;
+          col += mix(vec3(1.0), vec3(0.12, 0.5, 1.0), smoothstep(0.45, 1.0, e)) * 1.25 * (1.0 - smoothstep(0.5, 1.15, e));
+          col += vec3(0.1, 0.4, 1.0) * exp(-max(0.0, d - R) * 1.1) * 0.55;
+        }
+        gl_FragColor = vec4(col + white, 1.0); }`,
+  }));
+  const aura = new THREE.Mesh(quad, auraMat); aura.frustumCulled = false; aura.renderOrder = 5; scene.add(aura);
+
   const full = keep(new THREE.PlaneGeometry(2, 2));
   const screen = (mat) => { const s = new THREE.Scene(), m = new THREE.Mesh(full, keep(mat)); m.frustumCulled = false; s.add(m); return s; };
   const cUni = { value: new THREE.Vector2(0.5, 0.5) }, aspect = { value: 1 };
-  const raysMat = new THREE.ShaderMaterial({
-    ...additive, depthTest: false, uniforms: { map: { value: rt.texture }, c: cUni, a: { value: 0 }, reach: { value: 0.7 } },
-    vertexShader: FULL_VERT,
-    fragmentShader: `varying vec2 vUv; uniform sampler2D map; uniform vec2 c; uniform float a, reach;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main(){ vec2 stp = (c - vUv) * reach / 48.0; vec2 p = vUv + stp * hash(gl_FragCoord.xy); vec3 sum = vec3(0.0); float w = 1.0;
-        for (int i = 0; i < 48; i++){ sum += texture2D(map, p).rgb * w; w *= 0.972; p += stp; }
-        gl_FragColor = vec4(sum / 24.0, a); }`,
-  });
-  const rays = screen(raysMat);
   const bg = screen(new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, uniforms: { c: cUni, aspect }, vertexShader: FULL_VERT,
     fragmentShader: `varying vec2 vUv; uniform vec2 c; uniform float aspect; void main(){
       vec2 q = (vUv - c) / vec2(1.2, 0.9); gl_FragColor = vec4(mix(vec3(0.043, 0.165, 0.361), vec3(0.027, 0.063, 0.122), smoothstep(0.0, 0.62, length(q)))
         + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0, 1.0); }`   /* dither: no banding */,
   }));
-  const floodMat = new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, uniforms: { c: cUni, aspect, f: { value: 0 } }, vertexShader: FULL_VERT,
-    fragmentShader: `varying vec2 vUv; uniform vec2 c; uniform float aspect, f; void main(){
-      float d = length((vUv - c) * vec2(min(aspect, 1.0) , 1.0 / max(aspect, 1.0)));
-      float a = smoothstep(0.0, 0.55, f * 1.75 - d);
-      vec3 col = mix(vec3(0.97, 0.99, 1.0), vec3(0.16, 0.45, 0.98), smoothstep(0.08, 0.8, d));
-      gl_FragColor = vec4(col, a); }`,
-  });
-  const flood = screen(floodMat);
-
   let halfW = 2, halfH = 4;
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
-    rt.setSize(Math.ceil(w * 0.6), Math.ceil(h * 0.6));
     const a = anchor(), cr = canvas.getBoundingClientRect();
     const cx = a.x - cr.left, cy = a.y - cr.top;
     halfW = w / MARK_PX; halfH = h / MARK_PX;                 // world units at the mark's depth
+    aura.scale.setScalar(4.4 * Math.max(halfW, halfH));
     camera.aspect = w / h;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(halfH / CAM_Z));
     camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); // vanishing point sits on the mark
@@ -266,70 +308,59 @@ export function create(canvas, { path, anchor }) {
   }
 
   function renderAt(t) {
-    const out = clamp((t - BURST) / (HANDOFF - BURST), 0, 1.3), rush = out * out * out;
     const square = 1 - smooth(FIRST, LOCKED, t);              // seen at an angle, squares up as it completes
+    const c = clamp((t - LOCKED) / (BURST - LOCKED)), after = Math.max(0, t - BURST);
+    // The charge climbs in surges that come quicker, draws in for a moment, then lets go.
+    const surge = 0.13 * c * (1 - c) * 4 * Math.sin(5 * c + 13 * c * c);
+    const energy = clamp(Math.pow(c, 1.35) + surge, 0, 1);
+    const pull = smooth(BURST - 0.4, BURST - 0.06, t) * (1 - smooth(0, 0.16, after));
+    const shake = 0.012 * smooth(0.55, 1, c) * (after ? 0 : 1);
+    uE.value = energy; uT.value = t;
+
     mark.rotation.set(0.22 * square, -0.42 * square, 0);
-    camera.position.z = CAM_Z - 9.2 * Math.min(rush, 1) - 0.25 * smooth(LOCKED, BURST, t);
+    mark.position.set(shake * Math.sin(t * 71), shake * Math.sin(t * 83 + 1), 0);
+    mark.scale.setScalar(1 + 0.03 * energy - 0.07 * pull + 0.25 * smooth(0, 0.6, after));
+    camera.position.z = CAM_Z - 0.5 * smooth(LOCKED, BURST, t);
 
-    // The light is behind them now: the pieces fall to blue so the cross between them reads.
-    const lit = smooth(LOCKED, BURST + 0.1, t);
-    hemi.intensity = 1.5 * (1 - 0.86 * lit); key.intensity = 2.3 * (1 - 0.9 * lit); rim.intensity = 3 * (1 - 0.5 * lit);
+    // As the charge takes over, the white pieces turn to blue glass lit from within.
+    const lit = smooth(0, 0.45, c);
+    hemi.intensity = 1.5 * (1 - 0.75 * lit); key.intensity = 2.3 * (1 - 0.75 * lit); rim.intensity = 3 * (1 - 0.4 * lit);
 
-    let travel = 9 * t, energy = 0;
     pieces.forEach((p, i) => {
       const u = clamp((t - p.start) / FLIGHT), s = t - p.land;
       const away = Math.pow(1 - u, 1.7);
       const from = p.flat ? halfW + 1.6 : halfH + 1.8;
-      const jolt = s > 0 ? -0.07 * Math.exp(-9 * s) * Math.sin(24 * s) : 0;
-      const off = away * from + jolt + out * out * 0.5 + rush * 0.8;
+      const off = away * from + (s > 0 ? -0.07 * Math.exp(-9 * s) * Math.sin(24 * s) : 0);
       p.mesh.visible = t >= p.start;
       p.mesh.position.set(p.c.x + p.dir.x * off, p.c.y + p.dir.y * off, away * 2.6);
       const roll = away * Math.PI * 1.5 * (i % 2 ? -1 : 1);
       p.mesh.rotation.set(p.flat ? roll : away * 0.7, p.flat ? away * 0.7 : roll, 0);
       const hit = s > 0 ? Math.exp(-4.5 * s) : 0;
-      p.mat.emissiveIntensity = (s < 0 ? 0.55 : 0.55 * hit) + hit * 0.9 + lit * 0.5;
-      p.mat.color.lerpColors(ICE, SKY, lit);
+      p.mat.emissiveIntensity = (s < 0 ? 0.55 : 0.55 * hit) + hit * 0.9;
+      p.mat.color.lerpColors(ICE, GLASS, lit);
       const tl = 1 + away * 8;
       p.trail.visible = u > 0 && s < 0.3;
       p.trail.scale.set(tl, p.wid * 1.25, 1);
       p.trail.position.copy(p.mesh.position).addScaledVector(p.dir, tl * 0.5 - p.len * 0.2);
       p.trail.position.z -= 0.12;
       p.trailMat.uniforms.a.value = smooth(0, 0.25, u) * (s > 0 ? 1 - s / 0.3 : 1);
-      if (s > 0) { travel += 5 * (1 - Math.exp(-4 * s)); energy += 1; }
     });
-
-    const swell = smooth(LOCKED - 0.1, BURST, t);
-    travel += 70 * rush + 5 * swell;
-    sMat.uniforms.travel.value = travel;
-    sMat.uniforms.len.value = 3 + energy * 0.35 + 16 * rush;
-    sMat.uniforms.a.value = smooth(0, 0.6, t) * (0.7 + 0.3 * out);
     pMat.uniforms.t.value = t;
 
-    const breathe = 0.05 * Math.sin(t * 3);
-    sunMat.uniforms.a.value = smooth(0, 0.6, t) * (0.28 + breathe + energy * 0.035) + swell * 0.9 + rush * 2;
-    sunMat.uniforms.core.value = swell * 1.3 + rush * 2;
-    const size = 3.2 + swell * 1.6 + rush * 4; sun.scale.set(size, size, 1);
-    raysMat.uniforms.a.value = 0.25 * smooth(0, 1, t) + swell * 1.25 + out * 1.2;
-    raysMat.uniforms.reach.value = 0.55 + swell * 0.35;
-    floodMat.uniforms.f.value = clamp((out - 0.5) / 0.5) ** 2;
+    const a = auraMat.uniforms;
+    a.soft.value = smooth(landTime(0), LOCKED, t);
+    a.pull.value = pull;
+    a.R.value = after ? 0.05 + (halfH * 2.6) * Math.pow(after, 2.2) : 0;
+    a.white.value = smooth(0.5, 1, after);
+    aura.visible = t > landTime(0);
 
-    // light with the mark in silhouette, on layer 1 only
-    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear();
-    camera.layers.set(1);
-    pieces.forEach((p) => { p.mesh.material = black; });
-    renderer.render(scene, camera);
-    pieces.forEach((p) => { p.mesh.material = p.mat; });
-    camera.layers.set(0);
-
-    renderer.setRenderTarget(null); renderer.clear();
+    renderer.clear();
     renderer.render(bg, camera);
-    renderer.render(rays, camera);     // behind the pieces, so the mark stays crisp
     renderer.render(scene, camera);
-    if (floodMat.uniforms.f.value > 0) renderer.render(flood, camera);
   }
 
   resize();
-  renderAt(BURST + 0.3);      // compile every shader now, not mid-flight
+  renderAt(BURST + 0.1);      // compile every shader now, not mid-flight
   renderAt(0);
 
   return {

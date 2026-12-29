@@ -483,13 +483,13 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 }
 .splash.hide { opacity: 0; pointer-events: none; }
 /* The three.js scene (assets/splash/splash3d.js) draws everything but the words. The mark,
-   streaks, burst and rays below are the flat version, used when WebGL is missing or slow. */
+   glow and burst below are the flat version, used when WebGL is missing or slow. */
 .splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s ease; }
 .splash.is-3d .splash-canvas { opacity: 1; }
 .splash:not(.is-flat):not(.is-still) .splash-logo,
-.splash:not(.is-flat) .splash-streaks, .splash.is-3d .splash-glow { display: none; }
+.splash.burst .splash-glow, .splash.is-3d .splash-glow, .splash.is-3d .splash-burst { display: none; }
 .splash.burst .splash-symbols, .splash.burst .splash-title { opacity: 0; transition: opacity 0.35s ease; animation: none; }
-/* No z-index here: the streaks (0) must pass behind the letters, the burst (1) in front. */
+/* No z-index here: the burst (1) must come out in front of the letters. */
 .splash-logo-wrap { width: 168px; height: 168px; position: relative; display: flex; align-items: center; justify-content: center; }
 .splash-glow {
   position: absolute; width: 220px; height: 220px; border-radius: 50%;
@@ -501,55 +501,14 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
   position: absolute; left: 50%; top: 50%;
   width: 40vmax; height: 40vmax; margin-left: -20vmax; margin-top: -20vmax;
   border-radius: 50%;
-  background: radial-gradient(circle, #F4F9FF 0%, #BFDDFF 20%, #3F8CFF 46%, #024DA2 72%, #06224D 100%);
+  background: radial-gradient(circle, #fff 0%, #fff 52%, rgba(63,140,255,0.85) 64%, rgba(63,140,255,0) 71%);
   transform: scale(0); opacity: 0; pointer-events: none; z-index: 1; filter: blur(3px);
 }
-.splash.burst .splash-burst { animation: splashBurst 0.5s cubic-bezier(0.42, 0, 1, 1) forwards; }
+.splash.burst .splash-burst { animation: splashBurst 1s cubic-bezier(0.42, 0, 1, 1) forwards; }
 @keyframes splashBurst {
-  0%   { transform: scale(0.12); opacity: 0; }
-  8%   { opacity: 0.5; }
-  60%  { opacity: 0.82; }
-  100% { transform: scale(4.2);  opacity: 1; }
-}
-/* Streaks of blue light, shooting outward from behind the mark for the whole load */
-.splash-streaks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 0; pointer-events: none; }
-.splash-streaks i {
-  position: absolute; left: 0; top: 0; width: 70vmax; height: var(--h);
-  margin-top: calc(var(--h) / -2);
-  transform-origin: 0 50%; transform: rotate(var(--a));
-}
-.splash-streaks i::before {
-  content: ""; position: absolute; left: 0; top: 0; width: 60%; height: 100%;
-  border-radius: 50%; opacity: 0;   /* an ellipse this thin tapers at both ends */ transform-origin: 0 50%;
-  background: linear-gradient(90deg, rgba(2,77,162,0) 0%, rgba(47,123,255,0.85) 40%, #DCEBFF 82%, rgba(220,235,255,0) 100%);
-  box-shadow: 0 0 10px rgba(63,140,255,0.45);
-  animation: splashStreak var(--t) cubic-bezier(0.45, 0, 0.75, 0.6) var(--d) infinite;
-}
-@keyframes splashStreak {
-  0%   { transform: translateX(9%) scaleX(0.1); opacity: 0; }
-  18%  { opacity: 0.9; }
-  65%  { opacity: 0.85; }
-  100% { transform: translateX(120%) scaleX(1.25); opacity: 0; }
-}
-/* Sunburst rays — streaks of light of varying widths breaking out from behind the logo */
-.splash-rays {
-  position: absolute; left: 50%; top: 50%;
-  width: 72vmax; height: 72vmax; margin-left: -36vmax; margin-top: -36vmax;
-  border-radius: 50%;
-  background:
-    repeating-conic-gradient(from 0deg,   rgba(244,249,255,0.95) 0deg 1.3deg, rgba(244,249,255,0) 1.3deg 9deg),
-    repeating-conic-gradient(from 5deg,   rgba(63,140,255,0.90)   0deg 3deg,   rgba(63,140,255,0) 3deg 18deg),
-    repeating-conic-gradient(from 11deg,  rgba(168,208,255,0.80)  0deg 0.7deg, rgba(168,208,255,0) 0.7deg 6deg);
-  -webkit-mask: radial-gradient(circle, transparent 6%, #000 22%, #000 40%, transparent 70%);
-          mask: radial-gradient(circle, transparent 6%, #000 22%, #000 40%, transparent 70%);
-  transform: scale(0); opacity: 0; pointer-events: none; z-index: 1;
-}
-.splash.burst .splash-rays { animation: splashRays 0.5s cubic-bezier(0.33, 0, 0.2, 1) forwards; }
-@keyframes splashRays {
-  0%   { transform: scale(0.2) rotate(-6deg); opacity: 0; }
-  14%  { opacity: 1; }
-  70%  { opacity: 1; }
-  100% { transform: scale(3.6) rotate(5deg); opacity: 0.9; }
+  0%   { transform: scale(0.1); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: scale(5.5); opacity: 1; }
 }
 .splash-logo {
   width: 148px; height: 148px; object-fit: contain; position: relative; z-index: 2;
@@ -558,6 +517,12 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 /* flat version: each piece slides in from the direction it points */
 .splash.is-flat .splash-logo { overflow: visible; }
 .splash.is-flat .splash-logo path { animation: splashPiece 0.9s cubic-bezier(0.2, 0.7, 0.25, 1) var(--d) both; }
+.splash.is-flat .splash-logo { animation: splashCharge 2.6s ease-in 2.6s both; }
+@keyframes splashCharge {
+  from { filter: drop-shadow(0 0 0 rgba(63,140,255,0)); color: #F4F9FF; }
+  45%  { filter: drop-shadow(0 0 12px rgba(63,140,255,0.9)); color: #8FC0FF; }
+  100% { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 38px #3F8CFF); color: #fff; }
+}
 @keyframes splashPiece { from { transform: translate(var(--x), var(--y)); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
 .splash-symbols, .splash-title { position: relative; z-index: 0; }
 .splash-symbols { display: flex; gap: 10px; }
@@ -575,7 +540,6 @@ main { padding-bottom: calc(96px + var(--nav-sab)); }
 @keyframes splashFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .splash-logo, .splash-glow, .splash-title { animation: none; opacity: 1; }
-  .splash-streaks i::before { animation: none; opacity: 0.55; transform: translateX(60%) scaleX(0.8); }
 }
 .destinations-scroll::-webkit-scrollbar { display: none; }
 .dest-chip {
@@ -3948,9 +3912,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
 <div id="splash" class="splash" role="presentation" aria-hidden="true">
   <canvas class="splash-canvas" id="splashCanvas"></canvas>
   <div class="splash-logo-wrap">
-    <div class="splash-streaks"><i style="--a:-5.2deg;--h:2px;--t:1.50s;--d:0.00s"></i><i style="--a:10.6deg;--h:4px;--t:2.35s;--d:0.71s"></i><i style="--a:26.4deg;--h:1.5px;--t:2.01s;--d:1.43s"></i><i style="--a:29.2deg;--h:6px;--t:1.67s;--d:0.28s"></i><i style="--a:45.0deg;--h:3px;--t:2.52s;--d:0.99s"></i><i style="--a:47.7deg;--h:2px;--t:2.18s;--d:1.71s"></i><i style="--a:63.5deg;--h:8px;--t:1.84s;--d:0.55s"></i><i style="--a:79.3deg;--h:2px;--t:1.50s;--d:1.26s"></i><i style="--a:82.1deg;--h:4px;--t:2.35s;--d:0.11s"></i><i style="--a:97.9deg;--h:1.5px;--t:2.01s;--d:0.82s"></i><i style="--a:100.7deg;--h:6px;--t:1.67s;--d:1.54s"></i><i style="--a:116.5deg;--h:3px;--t:2.52s;--d:0.39s"></i><i style="--a:132.3deg;--h:2px;--t:2.18s;--d:1.10s"></i><i style="--a:135.0deg;--h:8px;--t:1.84s;--d:1.81s"></i><i style="--a:150.8deg;--h:2px;--t:1.50s;--d:0.66s"></i><i style="--a:153.6deg;--h:4px;--t:2.35s;--d:1.38s"></i><i style="--a:169.4deg;--h:1.5px;--t:2.01s;--d:0.22s"></i><i style="--a:185.2deg;--h:6px;--t:1.67s;--d:0.94s"></i><i style="--a:188.0deg;--h:3px;--t:2.52s;--d:1.65s"></i><i style="--a:203.8deg;--h:2px;--t:2.18s;--d:0.49s"></i><i style="--a:206.6deg;--h:8px;--t:1.84s;--d:1.21s"></i><i style="--a:222.4deg;--h:2px;--t:1.50s;--d:0.06s"></i><i style="--a:238.1deg;--h:4px;--t:2.35s;--d:0.77s"></i><i style="--a:240.9deg;--h:1.5px;--t:2.01s;--d:1.49s"></i><i style="--a:256.7deg;--h:6px;--t:1.67s;--d:0.33s"></i><i style="--a:259.5deg;--h:3px;--t:2.52s;--d:1.04s"></i><i style="--a:275.3deg;--h:2px;--t:2.18s;--d:1.76s"></i><i style="--a:291.1deg;--h:8px;--t:1.84s;--d:0.60s"></i><i style="--a:293.9deg;--h:2px;--t:1.50s;--d:1.32s"></i><i style="--a:309.7deg;--h:4px;--t:2.35s;--d:0.17s"></i><i style="--a:312.4deg;--h:1.5px;--t:2.01s;--d:0.88s"></i><i style="--a:328.2deg;--h:6px;--t:1.67s;--d:1.59s"></i><i style="--a:344.0deg;--h:3px;--t:2.52s;--d:0.44s"></i><i style="--a:346.8deg;--h:2px;--t:2.18s;--d:1.16s"></i></div>
     <div class="splash-burst"></div>
-    <div class="splash-rays"></div>
     <div class="splash-glow"></div>
     <svg class="splash-logo" aria-hidden="true" focusable="false"><use href="#fmark"/></svg>
   </div>
@@ -4012,7 +3974,7 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
   function tick(){
     if (!running) return;
     for (var i=0;i<cells.length;i++){ if (!frozen[i]) cells[i].textContent = pool[Math.floor(Math.random()*pool.length)]; }
-    var p = Math.min((Date.now() - t0) / 5000, 1);
+    var p = Math.min((Date.now() - t0) / 4300, 1);
     setTimeout(tick, 40 + 260 * p * p);            // shuffle decelerates toward the end
   }
   tick();
@@ -4043,12 +4005,12 @@ html[data-mono="1"] .mx-swatch-chip { filter: grayscale(1); }
     logo.setAttribute('viewBox', '0 0 100 100');
     logo.innerHTML = order.map(function(n, i){
       var v = from[i % 4].split(',');
-      return '<path fill="currentColor" d="' + subs[n] + '" style="--x:' + v[0] + 'px;--y:' + v[1] + 'px;--d:' + (0.35 + Math.floor(i / 2) * 0.68) + 's"/>';
+      return '<path fill="currentColor" d="' + subs[n] + '" style="--x:' + v[0] + 'px;--y:' + v[1] + 'px;--d:' + (0.35 + Math.floor(i / 2) * 0.45) + 's"/>';
     }).join('');
     splash.classList.add('is-flat');
-    for (var i=0;i<8;i++) (function(i){ setTimeout(function(){ onLand(i); }, 1250 + Math.floor(i / 2) * 680); })(i);
-    setTimeout(onBurst, 3910);
-    setTimeout(onHandoff, 4410);
+    for (var i=0;i<8;i++) (function(i){ setTimeout(function(){ onLand(i); }, 1250 + Math.floor(i / 2) * 450); })(i);
+    setTimeout(onBurst, 5200);
+    setTimeout(onHandoff, 6250);
   }
   function play3d(){
     if (started || !scene3d || document.readyState === 'loading') return;   // wait out the page parse
